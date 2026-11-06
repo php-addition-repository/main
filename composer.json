@@ -2,6 +2,11 @@
   "name": "par/main",
   "type": "project",
   "license": "MIT",
+  "minimum-stability": "stable",
+  "prefer-stable": true,
+  "require": {
+    "php": "^8.3"
+  },
   "config": {
     "sort-packages": true
   }
