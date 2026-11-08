@@ -95,9 +95,9 @@ interface IntegerValued extends Comparable
     public function value(): int;
 }
 
-final class IntegerValue implements IntegerValued
+final readonly class IntegerValue implements IntegerValued
 {
-    public function __construct(private readonly int $number)
+    public function __construct(private int $number)
     {
     }
 
@@ -116,9 +116,9 @@ final class IntegerValue implements IntegerValued
     }
 }
 
-final class AlternateIntegerValue implements IntegerValued
+final readonly class AlternateIntegerValue implements IntegerValued
 {
-    public function __construct(private readonly int $number)
+    public function __construct(private int $number)
     {
     }
 
@@ -150,9 +150,9 @@ interface StringValued extends Equable
     public function value(): string;
 }
 
-final class StringValue implements StringValued
+final readonly class StringValue implements StringValued
 {
-    public function __construct(private readonly string $text)
+    public function __construct(private string $text)
     {
     }
 
@@ -167,9 +167,9 @@ final class StringValue implements StringValued
     }
 }
 
-final class AlternateStringValue implements StringValued
+final readonly class AlternateStringValue implements StringValued
 {
-    public function __construct(private readonly string $text)
+    public function __construct(private string $text)
     {
     }
 
