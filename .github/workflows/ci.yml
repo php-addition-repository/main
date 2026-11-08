@@ -25,8 +25,14 @@ jobs:
       - name: Validate Composer configuration
         run: composer validate --strict
 
+      - name: Validate comparison package
+        run: composer validate --strict packages/comparison/composer.json
+
       - name: Install dependencies
         run: composer install --no-interaction --prefer-dist
+
+      - name: Run PHPUnit tests
+        run: composer test
 
       - name: Check PHP code style
         run: composer style:check

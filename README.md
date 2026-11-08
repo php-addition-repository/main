@@ -8,7 +8,16 @@ generated caches are excluded.
 
 ```sh
 composer install
+composer test
 composer style:check
 composer style:fix
 composer analyse
 ```
+
+## Composer workspace
+
+The workspace resolves local packages from `packages/*` through a Composer path repository. Installable package source
+is developed independently from this root project; the root requires packages only for development and test tooling.
+
+The first package is [`par/comparison`](packages/comparison/README.md), which provides the `Comparable` and `Equable`
+contracts, the `Order` enum, and `IncomparableException`. Its documentation includes installation and consumer examples.

@@ -10,12 +10,26 @@
   },
   "require-dev": {
     "friendsofphp/php-cs-fixer": "^3.0",
-    "phpstan/phpstan": "^2.1"
+    "par/comparison": "^0.1",
+    "phpstan/phpstan": "^2.1",
+    "phpunit/phpunit": "^11.5"
   },
+  "repositories": [
+    {
+      "type": "path",
+      "url": "packages/*",
+      "options": {
+        "versions": {
+          "par/comparison": "0.1.0"
+        }
+      }
+    }
+  ],
   "scripts": {
     "style:check": "@php vendor/bin/php-cs-fixer fix --dry-run --diff",
     "style:fix": "@php vendor/bin/php-cs-fixer fix",
-    "analyse": "@php vendor/bin/phpstan analyse --no-progress"
+    "analyse": "@php vendor/bin/phpstan analyse --no-progress",
+    "test": "@php vendor/bin/phpunit --configuration phpunit.xml"
   },
   "config": {
     "sort-packages": true
