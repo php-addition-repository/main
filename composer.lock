@@ -695,7 +695,7 @@
       "dist": {
         "type": "path",
         "url": "packages/comparison",
-        "reference": "3ac2f4a80cb4d08d4db525c6c208c1c5108c9b60"
+        "reference": "38f8f94808ee1bff7eb8dee60f89e848030f7888"
       },
       "require": {
         "php": "^8.3"
@@ -704,6 +704,11 @@
       "autoload": {
         "psr-4": {
           "Par\\Comparison\\": "src/"
+        }
+      },
+      "autoload-dev": {
+        "psr-4": {
+          "Par\\Comparison\\Tests\\": "tests/"
         }
       },
       "license": [
