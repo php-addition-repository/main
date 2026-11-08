@@ -1,0 +1,15 @@
+parameters:
+    level: 8
+    phpVersion: 80300
+    paths:
+        - .
+        - .php-cs-fixer.dist.php
+    excludePaths:
+        analyseAndScan:
+            - ./.git (?)
+            - ./.junie
+            - ./vendor
+            - ./var/cache
+            - ./build (?)
+            - ./coverage (?)
+    tmpDir: var/cache/phpstan

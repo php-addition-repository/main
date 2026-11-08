@@ -1,11 +1,21 @@
 {
   "name": "par/main",
+  "description": "Development workspace for PHP Additional Repository packages.",
   "type": "project",
   "license": "MIT",
   "minimum-stability": "stable",
   "prefer-stable": true,
   "require": {
     "php": "^8.3"
+  },
+  "require-dev": {
+    "friendsofphp/php-cs-fixer": "^3.0",
+    "phpstan/phpstan": "^2.1"
+  },
+  "scripts": {
+    "style:check": "@php vendor/bin/php-cs-fixer fix --dry-run --diff",
+    "style:fix": "@php vendor/bin/php-cs-fixer fix",
+    "analyse": "@php vendor/bin/phpstan analyse --no-progress"
   },
   "config": {
     "sort-packages": true

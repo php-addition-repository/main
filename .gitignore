@@ -6,6 +6,11 @@
 *.iws
 out/
 
+# PHP CS Fixer
+/.php-cs-fixer.cache
+
+# PHPStan
+/var/cache/phpstan/
 # Composer
 /vendor/
 composer.phar

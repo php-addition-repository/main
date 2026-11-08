@@ -27,3 +27,9 @@ jobs:
 
       - name: Install dependencies
         run: composer install --no-interaction --prefer-dist
+
+      - name: Check PHP code style
+        run: composer style:check
+
+      - name: Run PHPStan
+        run: composer analyse
