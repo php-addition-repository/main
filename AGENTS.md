@@ -1,5 +1,17 @@
 ## Agent skills
 
+### Commit messages
+
+All commits created by AI agents must follow the Conventional Commits format:
+
+```text
+<type>(optional scope): <description>
+```
+
+Use a recognized type such as `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `build`, `ci`, `chore`, or `revert`. Keep the
+description concise and imperative. Add `!` after the type or scope for a breaking change, and explain it with a `BREAKING CHANGE:`
+footer when needed. Examples: `feat(parser): support nested expressions` and `docs: clarify installation steps`.
+
 ### Issue tracker
 
 Issues are tracked in GitHub Issues for `php-addition-repository/main`. See `docs/agents/issue-tracker.md`.
