@@ -7,7 +7,6 @@ parameters:
     excludePaths:
         analyseAndScan:
             - ./.git (?)
-            - ./.junie
             - ./vendor
             - ./var/cache
             - ./build (?)
