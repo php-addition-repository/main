@@ -1,0 +1,165 @@
+#!/usr/bin/env bash
+# Publishes packages/<package> to its split repository. See docs/splitting.md.
+set -euo pipefail
+
+usage() {
+    cat >&2 <<'USAGE'
+Usage:
+  bin/split check    <package>
+  bin/split update   <package>
+  bin/split migrate  <package> <expected-head>
+  bin/split rollback <package> <expected-head> <backup-branch>
+
+check     Report what an update would do and verify write access. Changes nothing.
+update    Fast-forward the split branch. Never replaces history.
+migrate   Back up the split branch, then replace its history with the split.
+rollback  Back up the split branch, then restore it from a backup branch.
+
+<expected-head> is the full commit id that the split branch has now. Passing it authorizes replacing that commit.
+
+Required environment:
+  SPLIT_REMOTE_BASE  Git URL that contains the split repositories, such as git@github.com:php-addition-repository
+  SPLIT_API_BASE     GitHub API URL of the same owner, such as https://api.github.com/repos/php-addition-repository
+                     (used by migrate and rollback)
+
+Optional environment:
+  GITHUB_TOKEN       Avoids the low rate limit for anonymous GitHub API requests
+USAGE
+    exit 2
+}
+
+fail() {
+    echo "split: $*" >&2
+    exit 1
+}
+
+# Prints the commit of a branch in the split repository, or nothing when it does not exist.
+remote_head() {
+    local refs
+    refs=$(git ls-remote "$remote" "refs/heads/$1") || fail "cannot read $remote"
+    echo "${refs%%[[:space:]]*}"
+}
+
+fetch_branch() {
+    git fetch --quiet --no-tags "$remote" "refs/heads/$1" || fail "cannot fetch $1 from $remote"
+}
+
+github_api() {
+    local options=(--fail --silent --show-error)
+    [[ -z ${GITHUB_TOKEN:-} ]] || options+=(--header "Authorization: Bearer $GITHUB_TOKEN")
+    curl "${options[@]}" "$SPLIT_API_BASE/$package/$1"
+}
+
+is_ancestor() {
+    git merge-base --is-ancestor "$1" "$2"
+}
+
+require_unprotected() {
+    local protected rules
+    protected=$(github_api "branches/$branch" | jq --raw-output .protected) \
+        || fail "cannot check the branch protection of $package"
+    rules=$(github_api "rules/branches/$branch" | jq 'length') \
+        || fail "cannot check the branch rules of $package"
+
+    if [[ $protected != false || $rules != 0 ]]; then
+        fail "$branch in $package is protected; lift the protection deliberately before replacing its history"
+    fi
+}
+
+# Replaces the split branch with another commit, keeping the replaced commit under a backup branch.
+replace_head() {
+    local target=$1 expected=$2 backup existing
+    [[ $expected =~ ^[0-9a-f]{40}$ ]] || fail "the expected head must be a full commit id"
+    [[ -n $head ]] || fail "$branch does not exist in $package, so there is nothing to replace"
+    [[ $head == "$expected" ]] || fail "$branch in $package is at $head, not at the authorized $expected"
+    [[ $head != "$target" ]] || fail "$branch in $package is already at $target"
+    require_unprotected
+
+    backup="backup/$branch-$head"
+    existing=$(remote_head "$backup")
+    [[ -z $existing || $existing == "$head" ]] || fail "$backup already exists with another commit"
+
+    # Atomic: the branch is only replaced when its backup is stored in the same push. The lease stops the push when
+    # somebody else moved the branch in the meantime.
+    local push=(git push --atomic "--force-with-lease=refs/heads/$branch:$head")
+    local refspecs=("$head:refs/heads/$backup" "$target:refs/heads/$branch")
+    "${push[@]}" --dry-run "$remote" "${refspecs[@]}" || fail "the push would be refused; nothing was changed"
+    "${push[@]}" "$remote" "${refspecs[@]}" || fail "the push was refused; nothing was changed"
+
+    [[ $(remote_head "$branch") == "$target" && $(remote_head "$backup") == "$head" ]] \
+        || fail "the split repository is not in the expected state; inspect it before continuing"
+    echo "Replaced $head with $target. Backup: $backup"
+}
+
+[[ $# -ge 2 ]] || usage
+command=$1
+package=$2
+shift 2
+case "$command:$#" in
+    check:0 | update:0 | migrate:1 | rollback:2) ;;
+    *) usage ;;
+esac
+
+cd "$(git rev-parse --show-toplevel)"
+[[ $package =~ ^[a-z][a-z0-9-]*$ && -f packages/$package/composer.json ]] || fail "unknown package: $package"
+[[ $(git rev-parse --is-shallow-repository) == false ]] || fail "the full history is required, but this clone is shallow"
+[[ -n ${SPLIT_REMOTE_BASE:-} ]] || fail "SPLIT_REMOTE_BASE is not set"
+
+remote="$SPLIT_REMOTE_BASE/$package.git"
+branch=main
+head=$(remote_head "$branch")
+if [[ -n $head ]]; then
+    fetch_branch "$branch"
+    head=$(git rev-parse FETCH_HEAD)
+fi
+
+if [[ $command == rollback ]]; then
+    [[ -n ${SPLIT_API_BASE:-} ]] || fail "SPLIT_API_BASE is not set"
+    [[ $2 == backup/* ]] || fail "$2 is not a backup branch"
+    [[ -n $(remote_head "$2") ]] || fail "$2 does not exist in $package"
+    fetch_branch "$2"
+    replace_head "$(git rev-parse FETCH_HEAD)" "$1"
+    exit
+fi
+
+split=$(git subtree split --quiet --prefix="packages/$package" HEAD)
+[[ -n $split ]] || fail "cannot split packages/$package"
+
+if [[ -z $head ]]; then
+    state=create
+elif is_ancestor "$split" "$head"; then
+    state=current
+elif is_ancestor "$head" "$split"; then
+    state=fast-forward
+else
+    state=diverged
+fi
+
+case $command in
+    check)
+        echo "Split:  $split"
+        echo "Remote: ${head:-none}"
+        echo "State:  $state"
+        # A dry run opens a write connection, so it fails without write access.
+        git push --quiet --dry-run "$remote" "$split:refs/heads/split-access-check" || fail "no write access to $remote"
+        echo "Write access: yes"
+        ;;
+    update)
+        case $state in
+            current)
+                echo "$package already contains $split"
+                ;;
+            diverged)
+                fail "$branch in $package has commits that are not in the split; see docs/splitting.md"
+                ;;
+            *)
+                git push "$remote" "$split:refs/heads/$branch"
+                ;;
+        esac
+        ;;
+    migrate)
+        [[ -n ${SPLIT_API_BASE:-} ]] || fail "SPLIT_API_BASE is not set"
+        [[ $state == diverged ]] || fail "no migration is needed (state: $state)"
+        replace_head "$split" "$1"
+        ;;
+esac
