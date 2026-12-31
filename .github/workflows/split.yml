@@ -1,0 +1,72 @@
+name: Split
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: What to do (see docs/splitting.md)
+        type: choice
+        options: [ check, update, migrate, rollback ]
+        default: check
+      expected_head:
+        description: 'migrate, rollback: full commit id that you authorize replacing'
+        type: string
+      backup_branch:
+        description: 'rollback: backup branch to restore'
+        type: string
+
+permissions:
+  contents: read
+
+# Never cancel a running push. A newer update contains everything of an older one.
+concurrency:
+  group: split
+
+jobs:
+  comparison:
+    name: par/comparison
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    # Holds the deploy key. Restrict this environment to the main branch.
+    environment: split
+    env:
+      DEPLOY_KEY: ${{ secrets.COMPARISON_DEPLOY_KEY }}
+    steps:
+      - name: Report missing deploy key
+        if: env.DEPLOY_KEY == ''
+        run: |
+          echo "::warning::COMPARISON_DEPLOY_KEY is not set, so par/comparison is not split. See docs/splitting.md."
+          test "$GITHUB_EVENT_NAME" = push
+
+      - name: Check out repository
+        if: env.DEPLOY_KEY != ''
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Split package
+        if: env.DEPLOY_KEY != ''
+        env:
+          OPERATION: ${{ inputs.operation || 'update' }}
+          EXPECTED_HEAD: ${{ inputs.expected_head }}
+          BACKUP_BRANCH: ${{ inputs.backup_branch }}
+          GITHUB_TOKEN: ${{ github.token }}
+          SPLIT_REMOTE_BASE: git@github.com:php-addition-repository
+          SPLIT_API_BASE: https://api.github.com/repos/php-addition-repository
+        run: |
+          ssh_dir=$(mktemp -d)
+          trap 'rm -rf "$ssh_dir"' EXIT
+          (umask 077 && printf '%s\n' "$DEPLOY_KEY" > "$ssh_dir/key")
+          # https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints
+          echo 'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl' > "$ssh_dir/known_hosts"
+          export GIT_SSH_COMMAND="ssh -i $ssh_dir/key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$ssh_dir/known_hosts"
+
+          case "$OPERATION" in
+            migrate) set -- "$EXPECTED_HEAD" ;;
+            rollback) set -- "$EXPECTED_HEAD" "$BACKUP_BRANCH" ;;
+            *) set -- ;;
+          esac
+          bin/split "$OPERATION" comparison "$@"

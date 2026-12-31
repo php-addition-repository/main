@@ -3,6 +3,7 @@
     <testsuites>
         <testsuite name="Workspace">
             <directory>packages/*/tests</directory>
+            <directory>tests</directory>
         </testsuite>
     </testsuites>
 </phpunit>

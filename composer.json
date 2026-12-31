@@ -18,6 +18,7 @@
   "autoload-dev": {
     "psr-4": {
       "Par\\Comparison\\Tests\\": "packages/comparison/tests/",
+      "Par\\Main\\Tests\\": "tests/",
       "Par\\Types\\Tests\\": "packages/types/tests/"
     }
   },
