@@ -45,3 +45,13 @@ jobs:
 
       - name: Run PHPStan
         run: composer analyse
+
+  # Required by the branch rules on main. Keep this name stable when the PHP matrix changes.
+  ci-passed:
+    name: CI passed
+    if: always()
+    needs: [ composer ]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require every matrix job to succeed
+        run: test "${{ needs.composer.result }}" = "success"
