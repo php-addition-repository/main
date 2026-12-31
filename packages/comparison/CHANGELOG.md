@@ -1,0 +1,19 @@
+# Changelog
+
+All notable changes to `par/comparison` are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this package follows
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+
+- `Comparable` contract for objects that can be ordered, with the `Order` enum as its result and `IncomparableException`
+  for values that cannot be compared.
+- `Equable` contract for objects that define their own equality. It is generic for PHPStan, so an implementation can
+  declare which values it can be equal to.
+- `Values` helpers that determine equality between values of any type: `equals()`, `equalsAnyIn()`, `equalsAnyOf()`,
+  `equalsNoneIn()` and `equalsNoneOf()`. PHPStan narrows the type of the first value after a match.
+
+[Unreleased]: https://github.com/php-addition-repository/main/commits/main/packages/comparison
