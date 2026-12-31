@@ -60,6 +60,43 @@ Optional::fromCurrent([]);            // empty
 `isPresent()` and `isEmpty()` tell whether there is a value, and `get()` returns it. Calling `get()` on an empty optional
 throws `Par\Types\Exception\NoSuchElementException`.
 
+### Transforming the value
+
+```php
+$name = findUser($users, 'user@example.com')
+    ->filter(fn (User $user): bool => $user->isActive())
+    ->map(fn (User $user): ?string => $user->nickname);
+```
+
+- `map()` returns an optional with the result of the callback. The optional is empty when the callback returns `null`.
+- `filter()` keeps the value when the callback returns `true`, and otherwise returns an empty optional.
+
+On an empty optional both return an empty optional, without calling the callback.
+
+### Running a callback
+
+```php
+$user->ifPresent(fn (User $user) => $mailer->welcome($user));
+
+$user->ifPresentOrElse(
+    fn (User $user) => $mailer->welcome($user),
+    fn () => $logger->warning('User not found'),
+);
+```
+
+The return values of these callbacks are ignored.
+
+### Falling back when empty
+
+```php
+$name->orElse('Anonymous');                                  // a default value
+$name->orElseGet(fn (): string => $generator->randomName()); // a default that is only computed when needed
+$user->orElseThrow(fn () => new UserNotFound());             // your own exception, only created when needed
+```
+
+A fallback is only used when the optional is empty, so never for a present value such as `false` or `''`. `orElse()` and
+`orElseGet()` may return `null`, for example to pass the value on to code that expects a nullable type.
+
 ### Equality
 
 `Optional` implements `Equable`. Two optionals are equal when both are empty, or when both contain a value and

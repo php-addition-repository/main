@@ -187,6 +187,113 @@ final class OptionalTest extends TestCase
         yield 'present and its own value' => [Optional::fromNullable(new Name('a')), new Name('a'), false];
     }
 
+    public function testMapTransformsTheValue(): void
+    {
+        self::assertContainsValue(5, Optional::fromNullable('value')->map(strlen(...)));
+        self::assertContainsValue(false, Optional::fromNullable('value')->map(is_numeric(...)));
+    }
+
+    public function testMapIsEmptyWhenTheMapperReturnsNull(): void
+    {
+        self::assertIsEmpty(Optional::fromNullable('value')->map(static fn (string $value): ?string => null));
+    }
+
+    public function testMapDoesNotFlattenOptionals(): void
+    {
+        $inner = Optional::fromNullable('inner');
+
+        self::assertContainsValue($inner, Optional::fromNullable('value')->map(static fn (): Optional => $inner));
+    }
+
+    public function testFilterKeepsOnlyAMatchingValue(): void
+    {
+        self::assertContainsValue(2, Optional::fromNullable(2)->filter(static fn (int $value): bool => $value > 1));
+        self::assertIsEmpty(Optional::fromNullable(1)->filter(static fn (int $value): bool => $value > 1));
+        self::assertContainsValue(false, Optional::fromNullable(false)->filter(static fn (): bool => true));
+    }
+
+    public function testCallbacksReceiveAPresentValue(): void
+    {
+        $received = [];
+        $action = static function (mixed $value) use (&$received): void {
+            $received[] = $value;
+        };
+
+        Optional::fromNullable('a')->ifPresent($action);
+        Optional::fromNullable(false)->ifPresent($action);
+        Optional::fromNullable('b')->ifPresentOrElse($action, self::neverCalled(...));
+
+        self::assertSame(['a', false, 'b'], $received);
+    }
+
+    public function testIfPresentOrElseCallsTheEmptyActionOnceWhenEmpty(): void
+    {
+        $calls = 0;
+
+        Optional::empty()->ifPresentOrElse(self::neverCalled(...), static function () use (&$calls): void {
+            $calls++;
+        });
+
+        self::assertSame(1, $calls);
+    }
+
+    public function testNoValueCallbackRunsWhenEmpty(): void
+    {
+        $empty = Optional::empty();
+        $empty->ifPresent(self::neverCalled(...));
+
+        self::assertIsEmpty($empty->map(self::neverCalled(...)));
+        self::assertIsEmpty($empty->filter(self::neverCalled(...)));
+    }
+
+    public function testFallbacksAreNotUsedWhenPresent(): void
+    {
+        // False is a present value, so a fallback must not replace it.
+        $optional = Optional::fromNullable(false);
+
+        self::assertFalse($optional->orElse('default'));
+        self::assertFalse($optional->orElseGet(self::neverCalled(...)));
+        self::assertFalse($optional->orElseThrow(self::neverCalled(...)));
+    }
+
+    public function testFallbacksAreUsedWhenEmpty(): void
+    {
+        self::assertSame('default', self::emptyString()->orElse('default'));
+        self::assertNull(self::emptyString()->orElse(null));
+        self::assertSame('supplied', self::emptyString()->orElseGet(static fn (): string => 'supplied'));
+        self::assertNull(self::emptyString()->orElseGet(static fn (): null => null));
+    }
+
+    public function testOrElseThrowThrowsTheSuppliedExceptionWhenEmpty(): void
+    {
+        $exception = new LogicException('No user');
+
+        try {
+            self::emptyString()->orElseThrow(static fn (): LogicException => $exception);
+        } catch (LogicException $thrown) {
+            self::assertSame($exception, $thrown);
+
+            return;
+        }
+
+        self::fail('No exception was thrown.');
+    }
+
+    /**
+     * Unlike Optional::empty(), its type tells PHPStan that there could have been a value.
+     *
+     * @return Optional<string>
+     */
+    private static function emptyString(): Optional
+    {
+        return Optional::empty();
+    }
+
+    private static function neverCalled(): never
+    {
+        self::fail('This callback must not be called.');
+    }
+
     /**
      * @param Optional<mixed> $optional
      */
