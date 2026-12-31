@@ -98,9 +98,9 @@ Values::equalsNoneIn($status, $statuses);
 - When both values implement `Equable`, the first value's `equals()` decides. This is why custom equality must be
   symmetric: otherwise the result depends on the argument order. An `Equable` never equals a value that does not
   implement `Equable`.
-- Date-times are equal when their concrete class, timezone, local date-time and microseconds are the same. The same
-  instant in two timezones is therefore not equal. The UTC offset is not compared, so the two occurrences of a local time
-  that repeats when daylight saving time ends are equal.
+- Date-times are equal when their concrete class, timezone and moment in time, including microseconds, are the same. The
+  same moment in two timezones is therefore not equal, unlike with PHP's `==`. When a local time repeats because daylight
+  saving time ends, its two occurrences are not equal either.
 
 Without any values to compare with, the `Any` helpers return `false` and the `None` helpers return `true`. The iterable
 helpers stop at the first match, which leaves a generator partly consumed.

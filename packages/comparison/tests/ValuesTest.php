@@ -78,6 +78,11 @@ final class ValuesTest extends TestCase
         yield 'same instant in different timezones' => [
             $dateTime, $dateTime->setTimezone(new DateTimeZone('Europe/Amsterdam')), false,
         ];
+        yield 'repeated local time when daylight saving time ends' => [
+            (new DateTimeImmutable('2026-10-25 00:30:00', $utc))->setTimezone(new DateTimeZone('Europe/Amsterdam')),
+            (new DateTimeImmutable('2026-10-25 01:30:00', $utc))->setTimezone(new DateTimeZone('Europe/Amsterdam')),
+            false,
+        ];
         yield 'date-time and its string' => [$dateTime, '2024-01-01 10:00:00.123456', false];
     }
 

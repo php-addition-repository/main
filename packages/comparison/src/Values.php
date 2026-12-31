@@ -11,7 +11,10 @@ use DateTimeInterface;
  */
 final class Values
 {
-    private const string DATE_TIME_FORMAT = 'Y-m-d H:i:s.u e';
+    /**
+     * The moment in time with microseconds, and the timezone. Together these also determine the local date-time.
+     */
+    private const string DATE_TIME_FORMAT = 'U.u e';
 
     private function __construct()
     {
@@ -23,7 +26,8 @@ final class Values
      * - Identical values (`===`) are always equal.
      * - Two {@see Equable} values are equal when `$value->equals($otherValue)` returns true. Custom equality must be
      *   symmetric, otherwise the result depends on the order of the arguments.
-     * - Two date-times are equal when their concrete class, timezone, local date-time and microseconds are the same.
+     * - Two date-times are equal when their concrete class, timezone and moment in time, including microseconds, are the
+     *   same.
      * - All other values are unequal.
      *
      * @template TOther
