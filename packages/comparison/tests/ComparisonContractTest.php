@@ -29,7 +29,8 @@ final class ComparisonContractTest extends TestCase
         $type = (new ReflectionMethod(Comparable::class, 'compare'))->getParameters()[0]->getType();
 
         self::assertInstanceOf(ReflectionNamedType::class, $type);
-        self::assertSame('self', $type->getName());
+        // PHP 8.5 resolves "self" to the declaring interface name in reflection.
+        self::assertContains($type->getName(), ['self', Comparable::class]);
     }
 
     public function testEquableUsesNullableSelfAsTheParameterType(): void
@@ -37,7 +38,8 @@ final class ComparisonContractTest extends TestCase
         $type = (new ReflectionMethod(Equable::class, 'equals'))->getParameters()[0]->getType();
 
         self::assertInstanceOf(ReflectionNamedType::class, $type);
-        self::assertSame('self', $type->getName());
+        // PHP 8.5 resolves "self" to the declaring interface name in reflection.
+        self::assertContains($type->getName(), ['self', Equable::class]);
         self::assertTrue($type->allowsNull());
     }
 
