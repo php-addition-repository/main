@@ -1,0 +1,255 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Par\Types\Tests;
+
+use ArrayIterator;
+use ArrayObject;
+use DateTimeImmutable;
+use Generator;
+use IteratorAggregate;
+use IteratorIterator;
+use LogicException;
+use Par\Comparison\Equable;
+use Par\Comparison\Values;
+use Par\Types\Exception\NoSuchElementException;
+use Par\Types\Optional;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+use stdClass;
+use Traversable;
+
+#[CoversClass(Optional::class)]
+#[CoversClass(NoSuchElementException::class)]
+final class OptionalTest extends TestCase
+{
+    public function testEmptyHasNoValue(): void
+    {
+        self::assertIsEmpty(Optional::empty());
+    }
+
+    public function testNullIsEmpty(): void
+    {
+        self::assertIsEmpty(Optional::fromNullable(null));
+    }
+
+    public function testGetThrowsWhenEmpty(): void
+    {
+        $this->expectException(NoSuchElementException::class);
+        $this->expectExceptionMessage('Unable to get a value from an empty optional');
+
+        Optional::fromNullable(null)->get();
+    }
+
+    #[DataProvider('provideValues')]
+    public function testEveryOtherValueIsPresent(mixed $value): void
+    {
+        self::assertContainsValue($value, Optional::fromNullable($value));
+    }
+
+    /**
+     * @return iterable<string, array{mixed}>
+     */
+    public static function provideValues(): iterable
+    {
+        yield 'string' => ['value'];
+        yield 'empty string' => [''];
+        yield 'zero' => [0];
+        yield 'false' => [false];
+        yield 'empty array' => [[]];
+        yield 'object' => [new stdClass()];
+        yield 'empty optional' => [Optional::empty()];
+    }
+
+    public function testFromCurrentUsesTheFirstItemOfAnUnmovedIterable(): void
+    {
+        self::assertContainsValue('a', Optional::fromCurrent(['a', 'b']));
+        self::assertContainsValue('a', Optional::fromCurrent(['key' => 'a']));
+        self::assertContainsValue('a', Optional::fromCurrent(new ArrayIterator(['a', 'b'])));
+        self::assertContainsValue('a', Optional::fromCurrent(new ArrayObject(['a', 'b'])));
+        self::assertContainsValue('a', Optional::fromCurrent(self::generate('a', 'b')));
+    }
+
+    public function testFromCurrentUsesTheCurrentItemOfAMovedIterable(): void
+    {
+        $array = ['a', 'b'];
+        next($array);
+        $iterator = new ArrayIterator(['a', 'b']);
+        $iterator->next();
+        $generator = self::generate('a', 'b');
+        $generator->next();
+
+        self::assertContainsValue('b', Optional::fromCurrent($array));
+        self::assertContainsValue('b', Optional::fromCurrent($iterator));
+        self::assertContainsValue('b', Optional::fromCurrent($generator));
+    }
+
+    public function testFromCurrentIsEmptyWithoutCurrentItem(): void
+    {
+        $array = ['a'];
+        next($array);
+        $iterator = new ArrayIterator(['a']);
+        $iterator->next();
+
+        self::assertIsEmpty(Optional::fromCurrent([]));
+        self::assertIsEmpty(Optional::fromCurrent($array));
+        self::assertIsEmpty(Optional::fromCurrent(new ArrayIterator([])));
+        self::assertIsEmpty(Optional::fromCurrent($iterator));
+        self::assertIsEmpty(Optional::fromCurrent(new ArrayObject([])));
+        self::assertIsEmpty(Optional::fromCurrent(self::generate()));
+    }
+
+    public function testFromCurrentDistinguishesNullFromFalse(): void
+    {
+        self::assertIsEmpty(Optional::fromCurrent([null, 'b']));
+        self::assertIsEmpty(Optional::fromCurrent(self::generate(null, 'b')));
+        self::assertContainsValue(false, Optional::fromCurrent([false]));
+        self::assertContainsValue(false, Optional::fromCurrent(self::generate(false)));
+    }
+
+    public function testFromCurrentDoesNotMoveAnIterator(): void
+    {
+        $generator = (static function (): Generator {
+            yield 'a';
+
+            throw new LogicException('The generator must not run beyond the current item.');
+        })();
+
+        self::assertContainsValue('a', Optional::fromCurrent($generator));
+        self::assertContainsValue('a', Optional::fromCurrent($generator));
+    }
+
+    public function testFromCurrentResolvesNestedAggregatesAndRewindsTheirIterator(): void
+    {
+        // An IteratorIterator has no valid position until it is rewound.
+        $inner = self::aggregate(new IteratorIterator(new ArrayIterator(['a', 'b'])));
+
+        self::assertContainsValue('a', Optional::fromCurrent(self::aggregate($inner)));
+    }
+
+    /**
+     * @param Optional<mixed> $optional
+     */
+    #[DataProvider('provideOptionalPairs')]
+    public function testEqualsComparesPresenceAndValue(Optional $optional, ?Equable $other, bool $expected): void
+    {
+        self::assertSame($expected, $optional->equals($other));
+        self::assertSame($expected, Values::equals($optional, $other));
+        self::assertSame($expected, Values::equals($other, $optional));
+    }
+
+    /**
+     * @return iterable<string, array{Optional<mixed>, Equable|null, bool}>
+     */
+    public static function provideOptionalPairs(): iterable
+    {
+        $empty = Optional::empty();
+        $one = Optional::fromNullable(1);
+        $date = '2026-01-01 12:00:00 UTC';
+
+        yield 'both empty' => [$empty, Optional::fromNullable(null), true];
+        yield 'empty and present' => [$empty, $one, false];
+        yield 'empty and false' => [$empty, Optional::fromNullable(false), false];
+        yield 'same value' => [$one, Optional::fromNullable(1), true];
+        yield 'different values' => [$one, Optional::fromNullable(2), false];
+        yield 'different types' => [$one, Optional::fromNullable('1'), false];
+        yield 'equal equables' => [
+            Optional::fromNullable(new Name('a')),
+            Optional::fromNullable(new Name('a')),
+            true,
+        ];
+        yield 'unequal equables' => [
+            Optional::fromNullable(new Name('a')),
+            Optional::fromNullable(new Name('b')),
+            false,
+        ];
+        yield 'equal date-times' => [
+            Optional::fromNullable(new DateTimeImmutable($date)),
+            Optional::fromNullable(new DateTimeImmutable($date)),
+            true,
+        ];
+        yield 'separate ordinary objects' => [
+            Optional::fromNullable(new stdClass()),
+            Optional::fromNullable(new stdClass()),
+            false,
+        ];
+        yield 'equal nested optionals' => [
+            Optional::fromNullable($one),
+            Optional::fromNullable(Optional::fromNullable(1)),
+            true,
+        ];
+        yield 'empty and nested empty' => [$empty, Optional::fromNullable($empty), false];
+        yield 'empty and null' => [$empty, null, false];
+        yield 'present and null' => [$one, null, false];
+        yield 'empty and another equable' => [$empty, new Name('a'), false];
+        yield 'present and its own value' => [Optional::fromNullable(new Name('a')), new Name('a'), false];
+    }
+
+    /**
+     * @param Optional<mixed> $optional
+     */
+    private static function assertIsEmpty(Optional $optional): void
+    {
+        self::assertTrue($optional->isEmpty());
+        self::assertFalse($optional->isPresent());
+    }
+
+    /**
+     * @param Optional<mixed> $optional
+     */
+    private static function assertContainsValue(mixed $expected, Optional $optional): void
+    {
+        self::assertTrue($optional->isPresent());
+        self::assertFalse($optional->isEmpty());
+        self::assertSame($expected, $optional->get());
+    }
+
+    /**
+     * @return Generator<int, mixed>
+     */
+    private static function generate(mixed ...$items): Generator
+    {
+        foreach ($items as $item) {
+            yield $item;
+        }
+    }
+
+    /**
+     * @param Traversable<int, string> $traversable
+     *
+     * @return IteratorAggregate<int, string>
+     */
+    private static function aggregate(Traversable $traversable): IteratorAggregate
+    {
+        return new class ($traversable) implements IteratorAggregate {
+            /**
+             * @param Traversable<int, string> $traversable
+             */
+            public function __construct(private readonly Traversable $traversable)
+            {
+            }
+
+            public function getIterator(): Traversable
+            {
+                return $this->traversable;
+            }
+        };
+    }
+}
+
+/**
+ * @implements Equable<Name>
+ */
+final readonly class Name implements Equable
+{
+    public function __construct(private string $value)
+    {
+    }
+
+    public function equals(?Equable $other): bool
+    {
+        return $other instanceof self && $this->value === $other->value;
+    }
+}

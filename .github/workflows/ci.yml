@@ -29,6 +29,9 @@ jobs:
       - name: Validate comparison package
         run: composer validate --strict packages/comparison/composer.json
 
+      - name: Validate types package
+        run: composer validate --strict packages/types/composer.json
+
       - name: Install dependencies
         run: composer install --no-interaction --prefer-dist
 

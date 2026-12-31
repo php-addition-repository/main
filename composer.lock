@@ -4,7 +4,7 @@
     "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
     "This file is @generated automatically"
   ],
-  "content-hash": "b622c7ebce6c6c01092ec63dfb2b3f37",
+  "content-hash": "344b369b473cbd45c533d677b533cdea",
   "packages": [],
   "packages-dev": [
     {
@@ -695,7 +695,7 @@
       "dist": {
         "type": "path",
         "url": "packages/comparison",
-        "reference": "38f8f94808ee1bff7eb8dee60f89e848030f7888"
+        "reference": "4fdd151e455e73f9192c0d19a876542986ebc636"
       },
       "require": {
         "php": "^8.3"
@@ -715,6 +715,37 @@
         "MIT"
       ],
       "description": "Comparison contracts and ordering primitives for PHP.",
+      "transport-options": {
+        "relative": true
+      }
+    },
+    {
+      "name": "par/types",
+      "version": "0.1.0",
+      "dist": {
+        "type": "path",
+        "url": "packages/types",
+        "reference": "649b8f5cb21c29d9dbe3237f8dc48fd2fa3aee8b"
+      },
+      "require": {
+        "par/comparison": "^0.1",
+        "php": "^8.3"
+      },
+      "type": "library",
+      "autoload": {
+        "psr-4": {
+          "Par\\Types\\": "src/"
+        }
+      },
+      "autoload-dev": {
+        "psr-4": {
+          "Par\\Types\\Tests\\": "tests/"
+        }
+      },
+      "license": [
+        "MIT"
+      ],
+      "description": "Generic value types for PHP, starting with Optional.",
       "transport-options": {
         "relative": true
       }
@@ -4543,12 +4574,12 @@
   ],
   "aliases": [],
   "minimum-stability": "stable",
-  "stability-flags": [],
+  "stability-flags": {},
   "prefer-stable": true,
   "prefer-lowest": false,
   "platform": {
     "php": "^8.3"
   },
-  "platform-dev": [],
+  "platform-dev": {},
   "plugin-api-version": "2.6.0"
 }

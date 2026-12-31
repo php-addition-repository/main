@@ -22,3 +22,6 @@ is developed independently from this root project; the root requires packages on
 The first package is [`par/comparison`](packages/comparison/README.md), which provides the `Comparable` and `Equable`
 contracts, the `Order` enum, `IncomparableException`, and the `Values` equality helpers. Its documentation includes
 installation and consumer examples.
+
+[`par/types`](packages/types/README.md) provides the generic `Optional` type for values that may be absent. It depends on
+`par/comparison` for equality.
