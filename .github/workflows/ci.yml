@@ -26,8 +26,13 @@ jobs:
       - name: Validate Composer configuration
         run: composer validate --strict
 
-      - name: Validate comparison package
-        run: composer validate --strict packages/comparison/composer.json
+      - name: Validate packages
+        run: |
+          status=0
+          for file in packages/*/composer.json; do
+            composer validate --strict "$file" || status=1
+          done
+          exit $status
 
       - name: Install dependencies
         run: composer install --no-interaction --prefer-dist

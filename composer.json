@@ -11,12 +11,14 @@
   "require-dev": {
     "friendsofphp/php-cs-fixer": "^3.0",
     "par/comparison": "^0.1",
+    "par/types": "^0.1",
     "phpstan/phpstan": "^2.1",
     "phpunit/phpunit": "^11.5"
   },
   "autoload-dev": {
     "psr-4": {
-      "Par\\Comparison\\Tests\\": "packages/comparison/tests/"
+      "Par\\Comparison\\Tests\\": "packages/comparison/tests/",
+      "Par\\Types\\Tests\\": "packages/types/tests/"
     }
   },
   "repositories": [
@@ -25,7 +27,8 @@
       "url": "packages/*",
       "options": {
         "versions": {
-          "par/comparison": "0.1.0"
+          "par/comparison": "0.1.0",
+          "par/types": "0.1.0"
         }
       }
     }
