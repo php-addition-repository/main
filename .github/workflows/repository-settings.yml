@@ -1,0 +1,76 @@
+name: Repository settings
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - .github/repository-settings.json
+      - .github/workflows/repository-settings.yml
+      - bin/repository-settings
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: What to do (see docs/repository-settings.md)
+        type: choice
+        options: [ check, apply ]
+        default: check
+
+concurrency:
+  group: repository-settings
+
+jobs:
+  settings:
+    name: Split repositories
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # Signs in to the GitHub App without a private key. The app trusts only this workflow file on main.
+      id-token: write
+    env:
+      APP_CLIENT_ID: ${{ vars.SETTINGS_APP_CLIENT_ID }}
+    steps:
+      - name: Report missing GitHub App
+        if: env.APP_CLIENT_ID == ''
+        run: |
+          echo "::warning::SETTINGS_APP_CLIENT_ID is not set, so no settings are applied. See docs/repository-settings.md."
+          test "$GITHUB_EVENT_NAME" = push
+
+      - name: Check out repository
+        if: env.APP_CLIENT_ID != ''
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: List repositories
+        id: repositories
+        if: env.APP_CLIENT_ID != ''
+        run: |
+          names=$(jq --exit-status --raw-output '.repositories | keys | join(",")' .github/repository-settings.json)
+          # Without names, the token would cover every repository of the app.
+          test -n "$names"
+          echo "names=$names" >> "$GITHUB_OUTPUT"
+
+      - name: Get access to the split repositories
+        id: app-token
+        if: env.APP_CLIENT_ID != ''
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ env.APP_CLIENT_ID }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ steps.repositories.outputs.names }}
+          permission-administration: write
+
+      - name: Check or apply settings
+        if: env.APP_CLIENT_ID != ''
+        env:
+          OPERATION: ${{ inputs.operation || 'apply' }}
+          NAMES: ${{ steps.repositories.outputs.names }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: |
+          status=0
+          for name in ${NAMES//,/ }; do
+            echo "== $name"
+            bin/repository-settings "$OPERATION" "$name" || status=1
+          done
+          exit $status
