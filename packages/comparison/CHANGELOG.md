@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-31
+
 ### Added
 
 - `Comparable` contract for objects that can be ordered, with the `Order` enum as its result and `IncomparableException`
@@ -16,4 +18,5 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `Values` helpers that determine equality between values of any type: `equals()`, `equalsAnyIn()`, `equalsAnyOf()`,
   `equalsNoneIn()` and `equalsNoneOf()`. PHPStan narrows the type of the first value after a match.
 
-[Unreleased]: https://github.com/php-addition-repository/main/commits/main/packages/comparison
+[Unreleased]: https://github.com/php-addition-repository/main/compare/comparison/v0.1.0...main
+[0.1.0]: https://github.com/php-addition-repository/main/tree/comparison/v0.1.0/packages/comparison
