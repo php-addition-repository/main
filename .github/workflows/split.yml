@@ -6,10 +6,13 @@ on:
   workflow_dispatch:
     inputs:
       operation:
-        description: What to do (see docs/splitting.md)
+        description: What to do (see docs/splitting.md and docs/releasing.md)
         type: choice
-        options: [ check, update, migrate, rollback ]
+        options: [ check, update, release, migrate, rollback ]
         default: check
+      tag:
+        description: 'release: existing tag to release, such as comparison/v1.2.3'
+        type: string
       expected_head:
         description: 'migrate, rollback: full commit id that you authorize replacing'
         type: string
@@ -17,9 +20,10 @@ on:
         description: 'rollback: backup branch to restore'
         type: string
 
-# Never cancel a running push. A newer update contains everything of an older one.
+# Runs one at a time. Without the queue, a newer run would cancel a waiting release.
 concurrency:
   group: split
+  queue: max
 
 jobs:
   comparison:
@@ -60,6 +64,7 @@ jobs:
         if: env.APP_CLIENT_ID != ''
         env:
           OPERATION: ${{ inputs.operation || 'update' }}
+          TAG: ${{ inputs.tag }}
           EXPECTED_HEAD: ${{ inputs.expected_head }}
           BACKUP_BRANCH: ${{ inputs.backup_branch }}
           GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
@@ -71,6 +76,7 @@ jobs:
           GIT_CONFIG_VALUE_0: '!f() { echo username=x-access-token; echo "password=$GITHUB_TOKEN"; }; f'
         run: |
           case "$OPERATION" in
+            release) set -- "$TAG" ;;
             migrate) set -- "$EXPECTED_HEAD" ;;
             rollback) set -- "$EXPECTED_HEAD" "$BACKUP_BRANCH" ;;
             *) set -- ;;

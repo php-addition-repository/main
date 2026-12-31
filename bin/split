@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Publishes packages/<package> to its split repository. See docs/splitting.md.
+# Publishes packages/<package> to its split repository. See docs/splitting.md and docs/releasing.md.
 set -euo pipefail
 
 usage() {
@@ -7,11 +7,13 @@ usage() {
 Usage:
   bin/split check    <package>
   bin/split update   <package>
+  bin/split release  <package> <tag>
   bin/split migrate  <package> <expected-head>
   bin/split rollback <package> <expected-head> <backup-branch>
 
 check     Report what an update would do and verify write access. Changes nothing.
 update    Fast-forward the split branch. Never replaces history.
+release   Publish the tag <package>/v<version> as v<version>. Never replaces a tag.
 migrate   Back up the split branch, then replace its history with the split.
 rollback  Back up the split branch, then restore it from a backup branch.
 
@@ -33,11 +35,15 @@ fail() {
     exit 1
 }
 
-# Prints the commit of a branch in the split repository, or nothing when it does not exist.
-remote_head() {
+# Prints what a ref in the split repository points to, or nothing when it does not exist.
+remote_ref() {
     local refs
-    refs=$(git ls-remote "$remote" "refs/heads/$1") || fail "cannot read $remote"
+    refs=$(git ls-remote "$remote" "$1") || fail "cannot read $remote"
     echo "${refs%%[[:space:]]*}"
+}
+
+remote_head() {
+    remote_ref "refs/heads/$1"
 }
 
 fetch_branch() {
@@ -91,12 +97,26 @@ replace_head() {
     echo "Replaced $head with $target. Backup: $backup"
 }
 
+# Prints the commit of a release tag after checking that it can be released.
+release_commit() {
+    local tag=$1 version commit changelog
+    local pattern='v(0|[1-9][0-9]*)(\.(0|[1-9][0-9]*)){2}(-(alpha|beta|rc)\.[1-9][0-9]*)?'
+    [[ $tag =~ ^$package/$pattern$ ]] || fail "$tag is not a release tag of $package, such as $package/v1.2.3"
+    version=${tag#"$package/v"}
+    commit=$(git rev-parse --quiet --verify "refs/tags/$tag^{commit}") || fail "the tag $tag does not exist"
+    is_ancestor "$commit" HEAD || fail "$tag is not on $branch"
+
+    changelog=$(git show "$commit:packages/$package/CHANGELOG.md") || fail "$package has no changelog at $tag"
+    [[ $'\n'$changelog == *$'\n'"## [$version] - "* ]] || fail "the changelog of $package has no section for $version at $tag"
+    echo "$commit"
+}
+
 [[ $# -ge 2 ]] || usage
 command=$1
 package=$2
 shift 2
 case "$command:$#" in
-    check:0 | update:0 | migrate:1 | rollback:2) ;;
+    check:0 | update:0 | release:1 | migrate:1 | rollback:2) ;;
     *) usage ;;
 esac
 
@@ -122,7 +142,9 @@ if [[ $command == rollback ]]; then
     exit
 fi
 
-split=$(git subtree split --quiet --prefix="packages/$package" HEAD)
+source=HEAD
+[[ $command != release ]] || source=$(release_commit "$1")
+split=$(git subtree split --quiet --prefix="packages/$package" "$source")
 [[ -n $split ]] || fail "cannot split packages/$package"
 
 if [[ -z $head ]]; then
@@ -156,6 +178,22 @@ case $command in
                 git push "$remote" "$split:refs/heads/$branch"
                 ;;
         esac
+        ;;
+    release)
+        version=${1#"$package/"}
+        released=$(remote_ref "refs/tags/$version")
+        if [[ $released == "$split" ]]; then
+            echo "$package $version is already released"
+            exit
+        fi
+        [[ -z $released ]] || fail "$version already exists in $package with other contents; release a new version instead"
+        [[ $state != diverged ]] || fail "$branch in $package has commits that are not in the split; see docs/splitting.md"
+
+        # Without force, git refuses to replace a tag that somebody else created in the meantime.
+        refspecs=("$split:refs/tags/$version")
+        [[ $state == current ]] || refspecs+=("$split:refs/heads/$branch")
+        git push --atomic "$remote" "${refspecs[@]}" || fail "the push was refused; nothing was changed"
+        echo "Released $package $version ($split)"
         ;;
     migrate)
         [[ -n ${SPLIT_API_BASE:-} ]] || fail "SPLIT_API_BASE is not set"

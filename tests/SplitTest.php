@@ -203,6 +203,122 @@ final class SplitTest extends TestCase
         self::assertSame($migrated, $this->remoteHead());
     }
 
+    public function testReleaseTranslatesTheTagOfOnePackage(): void
+    {
+        mkdir($this->monorepo . '/packages/types');
+        $this->commitFile('packages/types/composer.json', '{}');
+        $this->git($this->monorepo, 'tag', 'types/v3.0.0');
+        $this->tagRelease('0.1.0');
+        $this->assertSplitSucceeds('update', 'comparison');
+        $released = $this->remoteHead();
+        $this->commitFile('packages/comparison/two.txt', 'two');
+        $this->assertSplitSucceeds('update', 'comparison');
+        $head = $this->remoteHead();
+
+        $this->assertSplitSucceeds('release', 'comparison', 'comparison/v0.1.0');
+
+        self::assertSame('v0.1.0', $this->git($this->remote, 'tag'));
+        self::assertSame($released, $this->git($this->remote, 'rev-parse', 'v0.1.0'));
+        self::assertSame($head, $this->remoteHead());
+        self::assertStringContainsString(
+            'already released',
+            $this->assertSplitSucceeds('release', 'comparison', 'comparison/v0.1.0'),
+        );
+    }
+
+    public function testReleaseAlsoPublishesCommitsThatWereNotSplitYet(): void
+    {
+        $this->assertSplitSucceeds('update', 'comparison');
+        $this->tagRelease('1.0.0-rc.1');
+
+        $this->assertSplitSucceeds('release', 'comparison', 'comparison/v1.0.0-rc.1');
+
+        self::assertSame($this->remoteHead(), $this->git($this->remote, 'rev-parse', 'v1.0.0-rc.1'));
+    }
+
+    public function testReleaseNeverReplacesATag(): void
+    {
+        $this->assertSplitSucceeds('update', 'comparison');
+        $this->git($this->remote, 'tag', 'v0.1.0', 'main');
+        $this->tagRelease('0.1.0');
+        $before = $this->git($this->remote, 'for-each-ref');
+
+        $this->assertSplitFails('already exists', 'release', 'comparison', 'comparison/v0.1.0');
+
+        self::assertSame($before, $this->git($this->remote, 'for-each-ref'));
+    }
+
+    public function testReleaseRefusesUnrelatedHistory(): void
+    {
+        $this->createExistingHistory();
+        $this->tagRelease('0.1.0');
+        $before = $this->git($this->remote, 'for-each-ref');
+
+        $this->assertSplitFails('commits that are not in the split', 'release', 'comparison', 'comparison/v0.1.0');
+
+        self::assertSame($before, $this->git($this->remote, 'for-each-ref'));
+    }
+
+    public function testReleaseRejectsUnsuitableTags(): void
+    {
+        $this->git($this->monorepo, 'tag', 'comparison/v0.1.0');
+        $this->assertSplitFails('has no changelog', 'release', 'comparison', 'comparison/v0.1.0');
+        $this->tagRelease('0.2.0');
+        $this->git($this->monorepo, 'tag', 'comparison/v0.3.0');
+        $this->assertSplitFails('no section for 0.3.0', 'release', 'comparison', 'comparison/v0.3.0');
+
+        $this->assertSplitFails('Usage:', 'release', 'comparison');
+        $this->assertSplitFails('does not exist', 'release', 'comparison', 'comparison/v9.0.0');
+        foreach (['v0.2.0', 'types/v0.2.0', 'comparison/0.2.0', 'comparison/v0.2', 'comparison/v0.02.0', 'comparison/v0.2.0-dev'] as $tag) {
+            $this->assertSplitFails('is not a release tag', 'release', 'comparison', $tag);
+        }
+
+        $this->git($this->monorepo, 'checkout', '--quiet', '-b', 'feature');
+        $this->tagRelease('0.4.0');
+        $this->git($this->monorepo, 'checkout', '--quiet', 'main');
+        $this->assertSplitFails('is not on main', 'release', 'comparison', 'comparison/v0.4.0');
+
+        self::assertSame('', $this->git($this->remote, 'for-each-ref'));
+    }
+
+    public function testConsumerInstallsTheReleasedPackage(): void
+    {
+        $package = dirname(__DIR__) . '/packages/comparison';
+        [$status, $output] = $this->execute($this->root, ['cp', '-R', $package, $this->monorepo . '/packages']);
+        self::assertSame(0, $status, $output);
+        $this->git($this->monorepo, 'add', '--all');
+        $this->git($this->monorepo, 'commit', '--quiet', '-m', 'Add the real package');
+        $this->tagRelease('0.1.0');
+        $this->assertSplitSucceeds('release', 'comparison', 'comparison/v0.1.0');
+
+        $consumer = $this->root . '/consumer';
+        mkdir($consumer);
+        file_put_contents($consumer . '/composer.json', json_encode([
+            'repositories' => [['type' => 'vcs', 'url' => $this->remote], ['packagist.org' => false]],
+            'require' => ['par/comparison' => '^0.1'],
+        ], JSON_THROW_ON_ERROR));
+        file_put_contents($consumer . '/run.php', <<<'PHP'
+            <?php
+            require 'vendor/autoload.php';
+            echo json_encode([
+                Composer\InstalledVersions::getPrettyVersion('par/comparison'),
+                array_values(array_diff(Composer\InstalledVersions::getInstalledPackages(), ['__root__'])),
+                Par\Comparison\Values::equals(1, 1),
+                Par\Comparison\Values::equals(1, '1'),
+                class_exists('Par\Comparison\Tests\ValuesTest'),
+            ]);
+            PHP);
+        [$status, $output] = $this->execute($consumer, ['composer', 'install', '--no-interaction']);
+        self::assertSame(0, $status, $output);
+        [$status, $output] = $this->execute($consumer, [PHP_BINARY, 'run.php']);
+
+        self::assertSame(0, $status, $output);
+        self::assertSame(
+            ['v0.1.0', ['par/comparison'], true, false, false],
+            json_decode($output, true, flags: JSON_THROW_ON_ERROR),
+        );
+    }
+
     public function testRejectsUnknownPackagesAndShallowClones(): void
     {
         $this->assertSplitFails('unknown package', 'update', 'missing');
@@ -219,6 +335,12 @@ final class SplitTest extends TestCase
         file_put_contents($this->monorepo . '/' . $path, $contents);
         $this->git($this->monorepo, 'add', $path);
         $this->git($this->monorepo, 'commit', '--quiet', '-m', 'Add ' . $path);
+    }
+
+    private function tagRelease(string $version): void
+    {
+        $this->commitFile('packages/comparison/CHANGELOG.md', "# Changelog\n\n## [$version] - 2027-01-31\n");
+        $this->git($this->monorepo, 'tag', 'comparison/v' . $version);
     }
 
     /**
