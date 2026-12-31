@@ -12,6 +12,11 @@ Use a recognized type such as `feat`, `fix`, `docs`, `style`, `refactor`, `test`
 description concise and imperative. Add `!` after the type or scope for a breaking change, and explain it with a `BREAKING CHANGE:`
 footer when needed. Examples: `feat(parser): support nested expressions` and `docs: clarify installation steps`.
 
+### Changelogs
+
+When a change is noticeable to users of a package, update `packages/<package>/CHANGELOG.md` under `Unreleased` in the
+same pull request. A new package needs its own changelog. See "Changelogs" in `README.md` for the format.
+
 ### Issue tracker
 
 Issues are tracked in GitHub Issues for `php-addition-repository/main`. See `docs/agents/issue-tracker.md`.
