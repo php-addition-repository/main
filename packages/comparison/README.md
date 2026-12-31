@@ -51,6 +51,9 @@ Implement `Equable` with a nullable interface-typed parameter. Custom equality i
 ```php
 use Par\Comparison\Equable;
 
+/**
+ * @implements Equable<UserId>
+ */
 final class UserId implements Equable
 {
     public function __construct(private readonly string $value)
@@ -66,6 +69,10 @@ final class UserId implements Equable
 
 `null` is accepted by `Equable::equals()` and should be handled by the implementation. Other values that do not
 implement `Equable` are rejected by PHP's type system.
+
+`@implements Equable<UserId>` is optional and tells PHPStan which values this class can be equal to. After
+`$id->equals($other)` returns true, PHPStan then knows that `$other` is a `UserId`. When different classes can be equal,
+name the interface they share. Without the declaration, PHPStan only knows that the value is `Equable`.
 
 ## Comparing mixed values
 
@@ -99,8 +106,8 @@ Without any values to compare with, the `Any` helpers return `false` and the `No
 helpers stop at the first match, which leaves a generator partly consumed.
 
 PHPStan narrows the type of the first value after a match. For example, `$value` is a `string` inside
-`if (Values::equals($value, $string))`. A match with an object only narrows to `object`, or to `Equable` when the other
-value is `Equable`, because custom equality may accept a different class.
+`if (Values::equals($value, $string))`. When the other value is `Equable`, `$value` gets the type declared with
+`@implements Equable<...>`. Any other object only narrows to `object`.
 
 ## License
 

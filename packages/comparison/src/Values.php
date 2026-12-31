@@ -30,7 +30,7 @@ final class Values
      *
      * @param TOther $otherValue
      *
-     * @phpstan-assert-if-true =(TOther is Equable ? Equable : (TOther is object ? object : TOther)) $value
+     * @phpstan-assert-if-true =(TOther is Equable ? template-type<TOther, Equable, 'TEqual'> : (TOther is object ? object : TOther)) $value
      */
     public static function equals(mixed $value, mixed $otherValue): bool
     {
@@ -64,7 +64,7 @@ final class Values
      *
      * @return bool false when there are no items
      *
-     * @phpstan-assert-if-true =(TOther is Equable ? Equable : (TOther is object ? object : TOther)) $value
+     * @phpstan-assert-if-true =(TOther is Equable ? template-type<TOther, Equable, 'TEqual'> : (TOther is object ? object : TOther)) $value
      */
     public static function equalsAnyIn(mixed $value, iterable $otherValues): bool
     {
@@ -86,7 +86,7 @@ final class Values
      *
      * @return bool false when there are no other values
      *
-     * @phpstan-assert-if-true =(TOther is Equable ? Equable : (TOther is object ? object : TOther)) $value
+     * @phpstan-assert-if-true =(TOther is Equable ? template-type<TOther, Equable, 'TEqual'> : (TOther is object ? object : TOther)) $value
      */
     public static function equalsAnyOf(mixed $value, mixed ...$otherValues): bool
     {
@@ -102,7 +102,7 @@ final class Values
      *
      * @return bool true when there are no items
      *
-     * @phpstan-assert-if-false =(TOther is Equable ? Equable : (TOther is object ? object : TOther)) $value
+     * @phpstan-assert-if-false =(TOther is Equable ? template-type<TOther, Equable, 'TEqual'> : (TOther is object ? object : TOther)) $value
      */
     public static function equalsNoneIn(mixed $value, iterable $otherValues): bool
     {
@@ -118,7 +118,7 @@ final class Values
      *
      * @return bool true when there are no other values
      *
-     * @phpstan-assert-if-false =(TOther is Equable ? Equable : (TOther is object ? object : TOther)) $value
+     * @phpstan-assert-if-false =(TOther is Equable ? template-type<TOther, Equable, 'TEqual'> : (TOther is object ? object : TOther)) $value
      */
     public static function equalsNoneOf(mixed $value, mixed ...$otherValues): bool
     {
