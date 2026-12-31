@@ -123,7 +123,7 @@ final readonly class Optional implements Equable
      */
     public function get(): mixed
     {
-        return $this->value ?? throw NoSuchElementException::emptyOptional();
+        return $this->orElseThrow(NoSuchElementException::emptyOptional(...));
     }
 
     /**
