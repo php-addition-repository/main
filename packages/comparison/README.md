@@ -98,6 +98,10 @@ Values::equalsNoneIn($status, $statuses);
 Without any values to compare with, the `Any` helpers return `false` and the `None` helpers return `true`. The iterable
 helpers stop at the first match, which leaves a generator partly consumed.
 
+PHPStan narrows the type of the first value after a match. For example, `$value` is a `string` inside
+`if (Values::equals($value, $string))`. A match with an object only narrows to `object`, or to `Equable` when the other
+value is `Equable`, because custom equality may accept a different class.
+
 ## License
 
 This package is licensed under the MIT License. See [LICENSE](LICENSE).

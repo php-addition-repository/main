@@ -25,6 +25,12 @@ final class Values
      *   symmetric, otherwise the result depends on the order of the arguments.
      * - Two date-times are equal when their concrete class, timezone, local date-time and microseconds are the same.
      * - All other values are unequal.
+     *
+     * @template TOther
+     *
+     * @param TOther $otherValue
+     *
+     * @phpstan-assert-if-true =(TOther is Equable ? Equable : (TOther is object ? object : TOther)) $value
      */
     public static function equals(mixed $value, mixed $otherValue): bool
     {
@@ -52,9 +58,13 @@ final class Values
     /**
      * Determines whether the value equals at least one item. Iteration stops at the first match.
      *
-     * @param iterable<mixed> $otherValues
+     * @template TOther
+     *
+     * @param iterable<TOther> $otherValues
      *
      * @return bool false when there are no items
+     *
+     * @phpstan-assert-if-true =(TOther is Equable ? Equable : (TOther is object ? object : TOther)) $value
      */
     public static function equalsAnyIn(mixed $value, iterable $otherValues): bool
     {
@@ -70,7 +80,13 @@ final class Values
     /**
      * Determines whether the value equals at least one of the other values.
      *
+     * @template TOther
+     *
+     * @param TOther ...$otherValues
+     *
      * @return bool false when there are no other values
+     *
+     * @phpstan-assert-if-true =(TOther is Equable ? Equable : (TOther is object ? object : TOther)) $value
      */
     public static function equalsAnyOf(mixed $value, mixed ...$otherValues): bool
     {
@@ -80,9 +96,13 @@ final class Values
     /**
      * Determines whether the value equals none of the items. Iteration stops at the first match.
      *
-     * @param iterable<mixed> $otherValues
+     * @template TOther
+     *
+     * @param iterable<TOther> $otherValues
      *
      * @return bool true when there are no items
+     *
+     * @phpstan-assert-if-false =(TOther is Equable ? Equable : (TOther is object ? object : TOther)) $value
      */
     public static function equalsNoneIn(mixed $value, iterable $otherValues): bool
     {
@@ -92,7 +112,13 @@ final class Values
     /**
      * Determines whether the value equals none of the other values.
      *
+     * @template TOther
+     *
+     * @param TOther ...$otherValues
+     *
      * @return bool true when there are no other values
+     *
+     * @phpstan-assert-if-false =(TOther is Equable ? Equable : (TOther is object ? object : TOther)) $value
      */
     public static function equalsNoneOf(mixed $value, mixed ...$otherValues): bool
     {
