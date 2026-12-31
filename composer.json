@@ -15,7 +15,7 @@
     "phpunit/phpunit": "^11.5"
   },
   "autoload-dev": {
-    "PSR-4": {
+    "psr-4": {
       "Par\\Comparison\\Tests\\": "packages/comparison/tests/"
     }
   },
@@ -31,7 +31,7 @@
     }
   ],
   "scripts": {
-    "style:check": "@php vendor/bin/php-cs-fixer fix --dry-run --diff",
+    "style:check": "@php vendor/bin/php-cs-fixer fix --dry-run --diff --allow-unsupported-php-version=yes",
     "style:fix": "@php vendor/bin/php-cs-fixer fix",
     "analyse": "@php vendor/bin/phpstan analyse --no-progress",
     "test": "@php vendor/bin/phpunit --configuration phpunit.xml"
