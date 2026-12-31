@@ -1,0 +1,14 @@
+{
+    "defaults": {
+        "has_issues": false,
+        "has_projects": false,
+        "has_pull_requests": false,
+        "has_wiki": false
+    },
+    "repositories": {
+        "comparison": {
+            "description": "Comparison contracts and ordering primitives for PHP.",
+            "homepage": "https://github.com/php-addition-repository/main/tree/main/packages/comparison"
+        }
+    }
+}

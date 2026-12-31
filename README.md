@@ -24,7 +24,7 @@ contracts, the `Order` enum, `IncomparableException`, and the `Values` equality 
 installation and consumer examples.
 
 Packages are developed here and published from their own read-only repositories. See
-[Splitting packages](docs/splitting.md).
+[Splitting packages](docs/splitting.md) and [Settings of split repositories](docs/repository-settings.md).
 
 [`par/types`](packages/types/README.md) provides the generic `Optional` type for values that may be absent. It depends on
 `par/comparison` for equality.
