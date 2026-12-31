@@ -11,6 +11,9 @@ use DateTimeZone;
 use Generator;
 use LogicException;
 use Par\Comparison\Equable;
+use Par\Comparison\Equality\DateTimeStrategy;
+use Par\Comparison\Equality\EquableStrategy;
+use Par\Comparison\Equality\IdentityStrategy;
 use Par\Comparison\Values;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -18,6 +21,9 @@ use PHPUnit\Framework\TestCase;
 use stdClass;
 
 #[CoversClass(Values::class)]
+#[CoversClass(IdentityStrategy::class)]
+#[CoversClass(EquableStrategy::class)]
+#[CoversClass(DateTimeStrategy::class)]
 final class ValuesTest extends TestCase
 {
     #[DataProvider('provideValuePairs')]
@@ -75,6 +81,12 @@ final class ValuesTest extends TestCase
         yield 'same local time in different timezones' => [
             $dateTime, new DateTimeImmutable('2024-01-01 10:00:00.123456', new DateTimeZone('Europe/Amsterdam')), false,
         ];
+        $equableDateTime = new EquableDateTime('2024-01-01 10:00:00.123456', $utc);
+
+        yield 'equable date-times decide their own equality' => [
+            $equableDateTime, new EquableDateTime('2030-12-31 23:59:59', $utc), true,
+        ];
+        yield 'equable date-time and plain date-time' => [$equableDateTime, $dateTime, false];
         yield 'same instant in different timezones' => [
             $dateTime, $dateTime->setTimezone(new DateTimeZone('Europe/Amsterdam')), false,
         ];
@@ -151,5 +163,16 @@ final readonly class Label implements Equable
     public function equals(?Equable $other): bool
     {
         return $other instanceof self && $this->text === $other->text;
+    }
+}
+
+/**
+ * Equal to every other instance, to show that custom equality takes precedence over date-time equality.
+ */
+final class EquableDateTime extends DateTimeImmutable implements Equable
+{
+    public function equals(?Equable $other): bool
+    {
+        return $other instanceof self;
     }
 }

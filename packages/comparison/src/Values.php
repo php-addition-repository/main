@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Par\Comparison;
 
-use DateTimeInterface;
+use Par\Comparison\Equality\DateTimeStrategy;
+use Par\Comparison\Equality\EqualityStrategy;
+use Par\Comparison\Equality\EquableStrategy;
+use Par\Comparison\Equality\IdentityStrategy;
 
 /**
  * Determines equality between values of any type.
@@ -12,9 +15,9 @@ use DateTimeInterface;
 final class Values
 {
     /**
-     * The moment in time with microseconds, and the timezone. Together these also determine the local date-time.
+     * @var non-empty-list<EqualityStrategy>|null
      */
-    private const string DATE_TIME_FORMAT = 'U.u e';
+    private static ?array $strategies = null;
 
     private function __construct()
     {
@@ -38,22 +41,12 @@ final class Values
      */
     public static function equals(mixed $value, mixed $otherValue): bool
     {
-        if ($value === $otherValue) {
-            return true;
-        }
+        foreach (self::strategies() as $strategy) {
+            $equal = $strategy->equals($value, $otherValue);
 
-        if ($value instanceof Equable && $otherValue instanceof Equable) {
-            return $value->equals($otherValue);
-        }
-
-        // An Equable never equals a value that cannot answer the same question in return.
-        if ($value instanceof Equable || $otherValue instanceof Equable) {
-            return false;
-        }
-
-        if ($value instanceof DateTimeInterface && $otherValue instanceof DateTimeInterface) {
-            return $value::class === $otherValue::class
-                && $value->format(self::DATE_TIME_FORMAT) === $otherValue->format(self::DATE_TIME_FORMAT);
+            if ($equal !== null) {
+                return $equal;
+            }
         }
 
         return false;
@@ -127,5 +120,19 @@ final class Values
     public static function equalsNoneOf(mixed $value, mixed ...$otherValues): bool
     {
         return self::equalsNoneIn($value, $otherValues);
+    }
+
+    /**
+     * The first strategy that applies decides, so the order matters.
+     *
+     * @return non-empty-list<EqualityStrategy>
+     */
+    private static function strategies(): array
+    {
+        return self::$strategies ??= [
+            new IdentityStrategy(),
+            new EquableStrategy(),
+            new DateTimeStrategy(),
+        ];
     }
 }
