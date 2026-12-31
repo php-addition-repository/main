@@ -9,6 +9,7 @@ use IteratorIterator;
 use Par\Comparison\Equable;
 use Par\Comparison\Values;
 use Par\Types\Exception\NoSuchElementException;
+use Throwable;
 
 use function is_array;
 use function key;
@@ -122,6 +123,104 @@ final readonly class Optional implements Equable
      */
     public function get(): mixed
     {
-        return $this->value ?? throw NoSuchElementException::emptyOptional();
+        return $this->orElseThrow(NoSuchElementException::emptyOptional(...));
+    }
+
+    /**
+     * Applies the mapper to the value. The result is empty when this optional is empty or when the mapper returns null.
+     *
+     * @template TResult
+     *
+     * @param callable(TValue): (TResult|null) $mapper Only called when there is a value
+     *
+     * @return self<TResult>
+     */
+    public function map(callable $mapper): self
+    {
+        return $this->value === null ? self::empty() : self::fromNullable($mapper($this->value));
+    }
+
+    /**
+     * Keeps the value when it matches the predicate. The result is empty when this optional is empty or when the predicate
+     * returns false.
+     *
+     * @param callable(TValue): bool $predicate Only called when there is a value
+     *
+     * @return self<TValue>
+     */
+    public function filter(callable $predicate): self
+    {
+        return $this->value === null || $predicate($this->value) ? $this : self::empty();
+    }
+
+    /**
+     * Calls the action with the value, or does nothing when the optional is empty.
+     *
+     * @param callable(TValue): mixed $action Its return value is ignored
+     */
+    public function ifPresent(callable $action): void
+    {
+        if ($this->value !== null) {
+            $action($this->value);
+        }
+    }
+
+    /**
+     * Calls the action with the value, or calls the empty action when the optional is empty.
+     *
+     * @param callable(TValue): mixed $action Its return value is ignored
+     * @param callable(): mixed $emptyAction Its return value is ignored
+     */
+    public function ifPresentOrElse(callable $action, callable $emptyAction): void
+    {
+        if ($this->value !== null) {
+            $action($this->value);
+        } else {
+            $emptyAction();
+        }
+    }
+
+    /**
+     * Returns the value, or the default when the optional is empty.
+     *
+     * @template TDefault
+     *
+     * @param TDefault $default
+     *
+     * @return TValue|TDefault
+     */
+    public function orElse(mixed $default): mixed
+    {
+        return $this->value ?? $default;
+    }
+
+    /**
+     * Returns the value, or the result of the supplier when the optional is empty.
+     *
+     * @template TDefault
+     *
+     * @param callable(): TDefault $supplier Only called when the optional is empty
+     *
+     * @return TValue|TDefault
+     */
+    public function orElseGet(callable $supplier): mixed
+    {
+        return $this->value ?? $supplier();
+    }
+
+    /**
+     * Returns the value, or throws the exception from the supplier when the optional is empty.
+     *
+     * Use {@see self::get()} to throw a {@see NoSuchElementException}.
+     *
+     * @param callable(): Throwable $exceptionSupplier Only called when the optional is empty
+     *
+     * @return TValue
+     *
+     * @throws Throwable when the optional is empty
+     */
+    public function orElseThrow(callable $exceptionSupplier): mixed
+    {
+        return $this->value ?? throw $exceptionSupplier();
     }
 }
