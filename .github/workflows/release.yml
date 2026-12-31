@@ -1,0 +1,28 @@
+name: Release
+
+on:
+  push:
+    # Add a line for every package in the Split workflow.
+    tags:
+      - comparison/v*
+
+jobs:
+  release:
+    name: ${{ github.ref_name }}
+    runs-on: ubuntu-latest
+    permissions:
+      # Starts the Split workflow and follows it.
+      actions: write
+      checks: read
+    steps:
+      # The GitHub App that can write to the split repositories trusts only the Split workflow on main, not a tag.
+      - name: Release through the Split workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          run=$(gh api --method POST "repos/$GH_REPO/actions/workflows/split.yml/dispatches" \
+            --header 'X-GitHub-Api-Version: 2026-03-10' \
+            --field ref=main --field 'inputs[operation]=release' --field "inputs[tag]=$GITHUB_REF_NAME")
+          echo "Split run: $(jq --raw-output .html_url <<< "$run")" | tee -a "$GITHUB_STEP_SUMMARY"
+          gh run watch "$(jq --raw-output .workflow_run_id <<< "$run")" --compact --interval 10 --exit-status

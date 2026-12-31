@@ -24,7 +24,8 @@ contracts, the `Order` enum, `IncomparableException`, and the `Values` equality 
 installation and consumer examples.
 
 Packages are developed here and published from their own read-only repositories. See
-[Splitting packages](docs/splitting.md) and [Settings of split repositories](docs/repository-settings.md).
+[Splitting packages](docs/splitting.md), [Releasing packages](docs/releasing.md) and
+[Settings of split repositories](docs/repository-settings.md).
 
 [`par/types`](packages/types/README.md) provides the generic `Optional` type for values that may be absent. It depends on
 `par/comparison` for equality.
@@ -40,6 +41,4 @@ Add a line under `Unreleased` in the same pull request as a change that users of
 sections of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): `Added`, `Changed`, `Deprecated`, `Removed`,
 `Fixed` and `Security`. Leave out internal changes such as tests, CI and refactoring.
 
-When releasing a version, rename `Unreleased` to the version and date, such as `## [0.1.0] - 2027-01-31`, and add a new
-empty `Unreleased` section above it. Update the links at the bottom of the file so that the version points to its tag and
-`Unreleased` compares that tag with `main`.
+[Releasing packages](docs/releasing.md) describes how `Unreleased` becomes a version.

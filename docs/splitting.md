@@ -11,7 +11,8 @@ contains the history of only that directory. Do not commit to it directly: such 
 
 The [Split workflow](https://github.com/php-addition-repository/main/actions/workflows/split.yml) runs `bin/split update`
 after every push to `main`. It only fast-forwards `main` in the split repository. When that branch has commits that are
-not in the split, the workflow fails and changes nothing. It never touches tags.
+not in the split, the workflow fails and changes nothing. Updates never touch tags; see [Releasing packages](releasing.md)
+for those.
 
 The workflow can also be started by hand with one of these operations:
 
@@ -19,6 +20,7 @@ The workflow can also be started by hand with one of these operations:
 |------------|-----------------------------------------------------------------------------------------------|
 | `check`    | Reports the state and verifies write access. Changes nothing.                                 |
 | `update`   | Fast-forwards the split branch.                                                               |
+| `release`  | Publishes a release tag; see [Releasing packages](releasing.md). Needs `tag`.                 |
 | `migrate`  | Backs up the split branch, then replaces its history. Needs `expected_head`.                  |
 | `rollback` | Backs up the split branch, then restores a backup. Needs `expected_head` and `backup_branch`. |
 
@@ -100,5 +102,5 @@ Consumers that already installed the new version must run `composer update` agai
 ## Local testing
 
 `tests/SplitTest.php` runs `bin/split` against temporary repositories on disk and is part of `composer test`. It needs
-`git` with `git subtree`, `curl` and `jq`. `bin/split` has no default destination, so it cannot reach a live repository
+`git` with `git subtree`, `curl`, `jq` and `composer`. `bin/split` has no default destination, so it cannot reach a live repository
 unless `SPLIT_REMOTE_BASE` points to one.
