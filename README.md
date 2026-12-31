@@ -28,3 +28,18 @@ Packages are developed here and published from their own read-only repositories.
 
 [`par/types`](packages/types/README.md) provides the generic `Optional` type for values that may be absent. It depends on
 `par/comparison` for equality.
+
+## Changelogs
+
+Packages are versioned independently, so each package has its own changelog:
+
+- [`par/comparison`](packages/comparison/CHANGELOG.md)
+- [`par/types`](packages/types/CHANGELOG.md)
+
+Add a line under `Unreleased` in the same pull request as a change that users of the package will notice. Use the
+sections of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): `Added`, `Changed`, `Deprecated`, `Removed`,
+`Fixed` and `Security`. Leave out internal changes such as tests, CI and refactoring.
+
+When releasing a version, rename `Unreleased` to the version and date, such as `## [0.1.0] - 2027-01-31`, and add a new
+empty `Unreleased` section above it. Update the links at the bottom of the file so that the version points to its tag and
+`Unreleased` compares that tag with `main`.
