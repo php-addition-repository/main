@@ -32,24 +32,38 @@ is the explicit authorization to do so. They stop without changing anything when
 
 ## Prerequisites
 
-The workflow needs a deploy key, which gives write access to a single repository. Without it, a push to `main` only
-shows a warning and the package is not split.
+The workflow signs in as a GitHub App owned by the organization. The app trusts this one workflow file on `main` through
+[workload federation](https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/creating-a-workload-federation-policy-for-a-github-app),
+so there is no private key to store. Each run gets a token that expires within an hour and can only write the contents
+of the split repository. Until the app is configured, a push to `main` only shows a warning and the package is not split.
 
-1. Create a key pair without a passphrase, outside any repository:
+An owner of the organization sets this up once:
 
-   ```sh
-   ssh-keygen -t ed25519 -N '' -C 'par/main split' -f comparison-deploy-key
-   ```
+1. Register the app with
+   [this prefilled form](https://github.com/organizations/php-addition-repository/settings/apps/new?name=par-split&url=https://github.com/php-addition-repository/main&webhook_active=false&public=false&contents=write).
+   The only permission it needs is "Contents: Read and write", and it must be installable only on this account. App names
+   are unique across GitHub, so choose another one if `par-split` is taken.
+2. On the page of the new app, choose "Install App", install it on `php-addition-repository`, and select only the split
+   repository.
+3. On the same page, open "Credentials", then "Workload federation", and create a policy:
 
-2. Add `comparison-deploy-key.pub` as a
-   [deploy key of the split repository](https://github.com/php-addition-repository/comparison/settings/keys/new) and
-   select "Allow write access".
-3. Create the environment `split` in the
-   [settings of this repository](https://github.com/php-addition-repository/main/settings/environments). Limit its
-   deployment branches to `main`, so that a pull request cannot use the key.
-4. Add the contents of `comparison-deploy-key` to that environment as the secret `COMPARISON_DEPLOY_KEY`.
-5. Delete both local files.
-6. Run the workflow with `check`. It must report `Write access: yes`.
+   | Field          | Value                          |
+   |----------------|--------------------------------|
+   | Issuer         | GitHub Actions                 |
+   | Repository     | `php-addition-repository/main` |
+   | Workflow file  | `.github/workflows/split.yml`  |
+   | Branch         | `main`                         |
+   | Trigger events | `push` and `workflow_dispatch` |
+
+4. Copy the client ID of the app into a
+   [new repository variable](https://github.com/php-addition-repository/main/settings/variables/actions/new) named
+   `SPLIT_APP_CLIENT_ID`. It is not a secret.
+5. Run the [Split workflow](https://github.com/php-addition-repository/main/actions/workflows/split.yml) with `check`. It
+   must report `Write access: yes`. The error `Federated credential authentication failed` means that the policy does not
+   match the values above.
+
+Workload federation is a public preview. If GitHub changes or withdraws it, generate a private key for the app, store it
+as a secret, and pass it to `actions/create-github-app-token` as `private-key`.
 
 ## Migrating an existing repository
 

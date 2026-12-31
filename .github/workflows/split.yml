@@ -17,9 +17,6 @@ on:
         description: 'rollback: backup branch to restore'
         type: string
 
-permissions:
-  contents: read
-
 # Never cancel a running push. A newer update contains everything of an older one.
 concurrency:
   group: split
@@ -29,41 +26,50 @@ jobs:
     name: par/comparison
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    # Holds the deploy key. Restrict this environment to the main branch.
-    environment: split
+    permissions:
+      contents: read
+      # Signs in to the GitHub App without a private key. The app trusts only this workflow file on main.
+      id-token: write
     env:
-      DEPLOY_KEY: ${{ secrets.COMPARISON_DEPLOY_KEY }}
+      APP_CLIENT_ID: ${{ vars.SPLIT_APP_CLIENT_ID }}
     steps:
-      - name: Report missing deploy key
-        if: env.DEPLOY_KEY == ''
+      - name: Report missing GitHub App
+        if: env.APP_CLIENT_ID == ''
         run: |
-          echo "::warning::COMPARISON_DEPLOY_KEY is not set, so par/comparison is not split. See docs/splitting.md."
+          echo "::warning::SPLIT_APP_CLIENT_ID is not set, so par/comparison is not split. See docs/splitting.md."
           test "$GITHUB_EVENT_NAME" = push
 
       - name: Check out repository
-        if: env.DEPLOY_KEY != ''
+        if: env.APP_CLIENT_ID != ''
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
           persist-credentials: false
 
+      - name: Get access to the split repository
+        id: app-token
+        if: env.APP_CLIENT_ID != ''
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ env.APP_CLIENT_ID }}
+          owner: ${{ github.repository_owner }}
+          repositories: comparison
+          permission-contents: write
+
       - name: Split package
-        if: env.DEPLOY_KEY != ''
+        if: env.APP_CLIENT_ID != ''
         env:
           OPERATION: ${{ inputs.operation || 'update' }}
           EXPECTED_HEAD: ${{ inputs.expected_head }}
           BACKUP_BRANCH: ${{ inputs.backup_branch }}
-          GITHUB_TOKEN: ${{ github.token }}
-          SPLIT_REMOTE_BASE: git@github.com:php-addition-repository
+          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
+          SPLIT_REMOTE_BASE: https://github.com/php-addition-repository
           SPLIT_API_BASE: https://api.github.com/repos/php-addition-repository
+          # Lets git read the token from the environment instead of storing it.
+          GIT_CONFIG_COUNT: 1
+          GIT_CONFIG_KEY_0: credential.https://github.com.helper
+          GIT_CONFIG_VALUE_0: '!f() { echo username=x-access-token; echo "password=$GITHUB_TOKEN"; }; f'
         run: |
-          ssh_dir=$(mktemp -d)
-          trap 'rm -rf "$ssh_dir"' EXIT
-          (umask 077 && printf '%s\n' "$DEPLOY_KEY" > "$ssh_dir/key")
-          # https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints
-          echo 'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl' > "$ssh_dir/known_hosts"
-          export GIT_SSH_COMMAND="ssh -i $ssh_dir/key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$ssh_dir/known_hosts"
-
           case "$OPERATION" in
             migrate) set -- "$EXPECTED_HEAD" ;;
             rollback) set -- "$EXPECTED_HEAD" "$BACKUP_BRANCH" ;;
