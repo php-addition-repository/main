@@ -18,7 +18,7 @@ rollback  Back up the split branch, then restore it from a backup branch.
 <expected-head> is the full commit id that the split branch has now. Passing it authorizes replacing that commit.
 
 Required environment:
-  SPLIT_REMOTE_BASE  Git URL that contains the split repositories, such as git@github.com:php-addition-repository
+  SPLIT_REMOTE_BASE  Git URL that contains the split repositories, such as https://github.com/php-addition-repository
   SPLIT_API_BASE     GitHub API URL of the same owner, such as https://api.github.com/repos/php-addition-repository
                      (used by migrate and rollback)
 
