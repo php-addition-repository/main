@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+# Compares or applies the settings of a split repository. See docs/repository-settings.md.
+set -euo pipefail
+
+usage() {
+    cat >&2 <<'USAGE'
+Usage:
+  bin/repository-settings check <package>
+  bin/repository-settings apply <package>
+
+check  Show the settings that differ from .github/repository-settings.json. Changes nothing; exits with 1 on differences.
+apply  Show the differences, change them on GitHub and verify the result.
+
+Uses the account that is signed in to the GitHub CLI (gh), which must be an administrator of the split repository.
+USAGE
+    exit 2
+}
+
+fail() {
+    echo "repository-settings: $*" >&2
+    exit 1
+}
+
+# Everything else is refused, so that a mistake in the file cannot rename, hide or archive a repository.
+managed='["description", "homepage", "has_issues", "has_projects", "has_pull_requests", "has_wiki"]'
+
+# Sets $changes to the desired values that differ from the live ones, and prints them.
+compare() {
+    local current missing
+    current=$(gh api "$repository") || fail "cannot read $repository"
+    missing=$(jq --raw-output --argjson current "$current" \
+        'keys - ($current | keys) | join(", ")' <<<"$desired")
+    [[ -z $missing ]] || fail "GitHub does not report: $missing"
+
+    changes=$(jq --argjson current "$current" 'with_entries(select(.value != $current[.key]))' <<<"$desired")
+    jq --raw-output --argjson current "$current" \
+        'to_entries[] | "\(.key): \($current[.key] | tojson) -> \(.value | tojson)"' <<<"$changes"
+}
+
+[[ $# -eq 2 && $1 =~ ^(check|apply)$ ]] || usage
+command=$1
+package=$2
+
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+file=.github/repository-settings.json
+repository="repos/php-addition-repository/$package"
+
+desired=$(jq --exit-status --arg package "$package" \
+    '.defaults as $defaults | .repositories[$package] | select(. != null) | $defaults + .' "$file") \
+    || fail "$package has no settings in $file"
+unmanaged=$(jq --raw-output --argjson managed "$managed" 'keys - $managed | join(", ")' <<<"$desired")
+[[ -z $unmanaged ]] || fail "these settings cannot be managed here: $unmanaged"
+
+compare
+if [[ $changes == '{}' ]]; then
+    echo "$package matches $file"
+    exit
+fi
+[[ $command == apply ]] || exit 1
+
+gh api --method PATCH "$repository" --input - --silent <<<"$changes" || fail "cannot change $repository"
+echo "Verifying:"
+compare
+[[ $changes == '{}' ]] || fail "GitHub did not apply every setting"
+echo "$package matches $file"
