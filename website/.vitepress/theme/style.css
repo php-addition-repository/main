@@ -27,3 +27,22 @@
     width: 360px;
   }
 }
+
+/* The full name has to fit next to the logo, within the width of the sidebar. */
+.VPNavBarTitle .title {
+  font-size: 15px;
+}
+
+/* On narrow phones it does not fit on one line. */
+@media (max-width: 379px) {
+  .VPNavBarTitle .title {
+    font-size: 14px;
+    line-height: 1.25;
+  }
+
+  .VPNavBarTitle .title span {
+    width: min-content;
+    min-width: 92px;
+    white-space: normal;
+  }
+}
