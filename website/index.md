@@ -3,7 +3,7 @@ layout: home
 hero:
   name: PHP Addition Repository
   text: Small libraries for everyday logic
-  tagline: "PAR is short for PHP Addition Repository: independent, strictly typed packages for PHP 8.3 and newer. Install only what you need."
+  tagline: Independent, strictly typed packages for PHP 8.3 and newer. Install only what you need.
   image:
     light: /logo.svg
     dark: /logo-dark.svg
