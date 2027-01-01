@@ -1,0 +1,25 @@
+/* The logo is wide, so it needs more room than the square image the default theme expects. */
+.VPHero .image-src {
+  width: 230px;
+  max-width: none;
+}
+
+.VPHero .image-container {
+  height: 200px;
+}
+
+@media (min-width: 640px) {
+  .VPHero .image-src {
+    width: 300px;
+  }
+}
+
+@media (min-width: 960px) {
+  .VPHero .image-container {
+    height: 100%;
+  }
+
+  .VPHero .image-src {
+    width: 360px;
+  }
+}
