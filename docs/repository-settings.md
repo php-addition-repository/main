@@ -59,4 +59,5 @@ the workflow exists on `main`:
 ## Adding a repository
 
 The repository must already exist. First add it to the installation of the app, then add the package under
-`repositories` with at least a `description` and a `homepage`.
+`repositories` with at least a `description` and a `homepage`. See
+[Adding a package](splitting.md#adding-a-package) for all steps.

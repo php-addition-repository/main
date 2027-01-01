@@ -10,8 +10,14 @@ on:
         type: choice
         options: [ check, update, release, migrate, rollback ]
         default: check
+      # Also add a new package to the matrix below and to the tags of the Release workflow.
+      package:
+        description: Package to do it for
+        type: choice
+        options: [ comparison, types ]
+        required: true
       tag:
-        description: 'release: existing tag to release, such as comparison/v1.2.3'
+        description: 'release: existing tag of the package, such as comparison/v1.2.3'
         type: string
       expected_head:
         description: 'migrate, rollback: full commit id that you authorize replacing'
@@ -26,10 +32,15 @@ concurrency:
   queue: max
 
 jobs:
-  comparison:
-    name: par/comparison
+  split:
+    name: par/${{ matrix.package }}
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # A push updates every package. A run that is started by hand handles only the chosen one.
+        package: ${{ fromJSON(inputs.package && format('["{0}"]', inputs.package) || '["comparison", "types"]') }}
     permissions:
       contents: read
       # Signs in to the GitHub App without a private key. The app trusts only this workflow file on main.
@@ -40,7 +51,7 @@ jobs:
       - name: Report missing GitHub App
         if: env.APP_CLIENT_ID == ''
         run: |
-          echo "::warning::SPLIT_APP_CLIENT_ID is not set, so par/comparison is not split. See docs/splitting.md."
+          echo "::warning::SPLIT_APP_CLIENT_ID is not set, so par/${{ matrix.package }} is not split. See docs/splitting.md."
           test "$GITHUB_EVENT_NAME" = push
 
       - name: Check out repository
@@ -57,12 +68,13 @@ jobs:
         with:
           client-id: ${{ env.APP_CLIENT_ID }}
           owner: ${{ github.repository_owner }}
-          repositories: comparison
+          repositories: ${{ matrix.package }}
           permission-contents: write
 
       - name: Split package
         if: env.APP_CLIENT_ID != ''
         env:
+          PACKAGE: ${{ matrix.package }}
           OPERATION: ${{ inputs.operation || 'update' }}
           TAG: ${{ inputs.tag }}
           EXPECTED_HEAD: ${{ inputs.expected_head }}
@@ -81,4 +93,4 @@ jobs:
             rollback) set -- "$EXPECTED_HEAD" "$BACKUP_BRANCH" ;;
             *) set -- ;;
           esac
-          bin/split "$OPERATION" comparison "$@"
+          bin/split "$OPERATION" "$PACKAGE" "$@"
