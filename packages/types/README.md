@@ -1,7 +1,7 @@
 # `par/types`
 
-Generic value types for PHP. The package currently contains `Optional`, which holds a value that may be absent and spares
-you repeated `null` checks.
+Generic value types for PHP. The package contains `Optional`, which holds a value that may be absent and spares you
+repeated `null` checks, and `Result`, which holds either a result or the error that explains why there is none.
 
 **[Read the documentation](https://php-addition-repository.github.io/main/types/)**
 
@@ -12,7 +12,7 @@ composer require par/types
 ```
 
 This requires PHP 8.3 or a newer 8.x release. It also installs
-[`par/comparison`](https://github.com/php-addition-repository/comparison), which `Optional` uses for equality.
+[`par/comparison`](https://github.com/php-addition-repository/comparison), which both types use for equality.
 
 ## Example
 
@@ -39,6 +39,8 @@ findNickname($nicknames, 'bob@example.com')->map(ucfirst(...))->orElse('Guest');
 
 - [Why use Optional?](https://php-addition-repository.github.io/main/types/why-optional)
 - [All methods of `Optional`](https://php-addition-repository.github.io/main/types/optional)
+- [Why use Result?](https://php-addition-repository.github.io/main/types/why-result)
+- [All methods of `Result`](https://php-addition-repository.github.io/main/types/result)
 - [Changelog](CHANGELOG.md)
 
 ## Contributing

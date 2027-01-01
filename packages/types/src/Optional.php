@@ -223,4 +223,18 @@ final readonly class Optional implements Equable
     {
         return $this->value ?? throw $exceptionSupplier();
     }
+
+    /**
+     * Returns a success with the value, or a failure with the error from the supplier when the optional is empty.
+     *
+     * @template TError
+     *
+     * @param callable(): TError $errorSupplier Only called when the optional is empty
+     *
+     * @return Result<TValue, TError>
+     */
+    public function toResult(callable $errorSupplier): Result
+    {
+        return $this->value === null ? Result::failure($errorSupplier()) : Result::success($this->value);
+    }
 }

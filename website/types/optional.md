@@ -56,6 +56,9 @@ The return values of these callbacks are ignored.
 A fallback is never used for a present value, not even for `false` or `''`. `orElse()` and `orElseGet()` may return
 `null`, for example to pass the value on to code that expects a nullable type.
 
+To pass on the reason why there is no value, turn the optional into a [`Result`](./result#from-and-to-an-optional) with
+`toResult()`.
+
 ## Equality
 
 `Optional` implements [`Equable`](/comparison/equality). Two optionals are equal when both are empty, or when
