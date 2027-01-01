@@ -1,7 +1,7 @@
 # PHP Addition Repository
 
-Small, independent PHP libraries for everyday logic. This repository contains the source of all packages and of their
-documentation.
+PHP Addition Repository (PAR) offers small, independent PHP libraries for everyday logic. This
+repository contains the source of all packages and of their documentation.
 
 **[Read the documentation](https://php-addition-repository.github.io/main/)**
 

@@ -1,6 +1,10 @@
 # Get started
 
-PHP Addition Repository (PAR) is a collection of small PHP libraries. Each package is installed and versioned on its own.
+PHP Addition Repository, or PAR for short, is a collection of small PHP libraries. Each package is installed and
+versioned on its own.
+
+The abbreviation is used in code: package names start with `par/`, such as `par/types`, and namespaces with `Par\`, such
+as `Par\Types`.
 
 ## Requirements
 
