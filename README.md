@@ -20,8 +20,7 @@ The workspace resolves local packages from `packages/*` through a Composer path 
 is developed independently from this root project; the root requires packages only for development and test tooling.
 
 The first package is [`par/comparison`](packages/comparison/README.md), which provides the `Comparable` and `Equable`
-contracts, the `Order` enum, `IncomparableException`, and the `Values` equality helpers. Its documentation includes
-installation and consumer examples.
+contracts, the `Order` enum, `IncomparableException`, and the `Values` equality helpers.
 
 Packages are developed here and published from their own read-only repositories. See
 [Splitting packages](docs/splitting.md), [Releasing packages](docs/releasing.md) and
