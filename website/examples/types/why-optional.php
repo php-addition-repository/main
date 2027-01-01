@@ -41,7 +41,8 @@ final readonly class Users
      */
     public function find(string $email): Optional
     {
-        return Optional::fromNullable($this->users[$email] ?? null);
+        return Optional::fromNullable($this->users[$email] ?? null)
+            ->withDefaultException(fn () => new UserNotFound("No user with email {$email}"));
     }
 }
 // #endregion repository
@@ -103,8 +104,8 @@ var_dump($isKnown);  // => bool(false)
 
 // An admin page cannot continue.
 try {
-    $users->find('nobody@example.com')->orElseThrow(fn () => new UserNotFound('No such user'));
+    $users->find('nobody@example.com')->get();
 } catch (UserNotFound $exception) {
-    var_dump($exception->getMessage());  // => string(12) "No such user"
+    var_dump($exception->getMessage());  // => string(37) "No user with email nobody@example.com"
 }
 // #endregion caller

@@ -279,6 +279,97 @@ final class OptionalTest extends TestCase
         self::fail('No exception was thrown.');
     }
 
+    public function testGetThrowsTheDefaultExceptionWhenEmpty(): void
+    {
+        $exception = new LogicException('No user');
+        $optional = self::emptyString()->withDefaultException(static fn (): LogicException => $exception);
+
+        self::assertGetThrows($exception, $optional);
+    }
+
+    public function testTheLastDefaultExceptionIsUsed(): void
+    {
+        $exception = new LogicException('No user');
+        $optional = self::emptyString()
+            ->withDefaultException(self::neverCalled(...))
+            ->withDefaultException(static fn (): LogicException => $exception);
+
+        self::assertGetThrows($exception, $optional);
+    }
+
+    public function testWithDefaultExceptionDoesNotChangeTheOriginal(): void
+    {
+        $optional = self::emptyString();
+        $optional->withDefaultException(self::neverCalled(...));
+
+        $this->expectException(NoSuchElementException::class);
+
+        $optional->get();
+    }
+
+    public function testMapAndFilterKeepTheDefaultException(): void
+    {
+        $exception = new LogicException('No user');
+        $supplier = static fn (): LogicException => $exception;
+        $empty = self::emptyString()->withDefaultException($supplier);
+        $present = Optional::fromNullable('value')->withDefaultException($supplier);
+        $toNull = static fn (string $value): ?string => null;
+        $never = static fn (string $value): bool => false;
+        $always = static fn (string $value): bool => true;
+
+        self::assertGetThrows($exception, $empty->map(strlen(...)));
+        self::assertGetThrows($exception, $empty->filter($always));
+        self::assertGetThrows($exception, $present->map($toNull));
+        self::assertGetThrows($exception, $present->filter($never));
+        self::assertGetThrows($exception, $present->map(strtoupper(...))->filter($always)->map($toNull));
+    }
+
+    public function testTheDefaultExceptionIsOnlyCreatedWhenItIsThrown(): void
+    {
+        $present = Optional::fromNullable('value')->withDefaultException(self::neverCalled(...));
+        $empty = self::emptyString()->withDefaultException(self::neverCalled(...));
+
+        self::assertContainsValue('value', $present);
+        self::assertIsEmpty($empty);
+        self::assertSame('default', $empty->orElse('default'));
+        self::assertSame('supplied', $empty->orElseGet(static fn (): string => 'supplied'));
+    }
+
+    public function testOrElseThrowIgnoresTheDefaultException(): void
+    {
+        $this->expectExceptionObject(new LogicException('From the caller'));
+
+        self::emptyString()
+            ->withDefaultException(self::neverCalled(...))
+            ->orElseThrow(static fn (): LogicException => new LogicException('From the caller'));
+    }
+
+    public function testTheDefaultExceptionDoesNotAffectEquality(): void
+    {
+        $empty = self::emptyString();
+        $present = Optional::fromNullable('value');
+
+        self::assertTrue($empty->withDefaultException(self::neverCalled(...))->equals($empty));
+        self::assertTrue($empty->equals($empty->withDefaultException(self::neverCalled(...))));
+        self::assertTrue($present->withDefaultException(self::neverCalled(...))->equals($present));
+    }
+
+    /**
+     * @param Optional<mixed> $optional
+     */
+    private static function assertGetThrows(LogicException $expected, Optional $optional): void
+    {
+        try {
+            $optional->get();
+        } catch (LogicException $thrown) {
+            self::assertSame($expected, $thrown);
+
+            return;
+        }
+
+        self::fail('No exception was thrown.');
+    }
+
     /**
      * Unlike Optional::empty(), its type tells PHPStan that there could have been a value.
      *

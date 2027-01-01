@@ -46,6 +46,10 @@ function optionalTypes(
     assertType('Par\Types\Optional<int>', Optional::fromCurrent($generator));
     assertType('Par\Types\Optional<string>', Optional::fromCurrent($aggregate));
     assertType('string', $optional->get());
+    assertType(
+        'Par\Types\Optional<string>',
+        $optional->withDefaultException(static fn (): LogicException => new LogicException()),
+    );
 
     acceptsWiderOptional($optional);
     acceptsWiderOptional(Optional::empty());

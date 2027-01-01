@@ -7,6 +7,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- `Optional::withDefaultException()` sets the exception that `get()` throws when the optional is empty. The results of
+  `map()` and `filter()` keep it.
+
 ## [0.1.0] - 2027-01-01
 
 ### Added

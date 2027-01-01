@@ -54,6 +54,26 @@ try {
 }
 // #endregion read
 
+// #region default-exception
+final class UserNotFound extends DomainException
+{
+}
+
+/**
+ * @return Optional<User>
+ */
+function findUserWithException(string $email): Optional
+{
+    return findUser($email)->withDefaultException(fn () => new UserNotFound("No user with email {$email}"));
+}
+
+try {
+    findUserWithException('eve@example.com')->get();
+} catch (UserNotFound $exception) {
+    var_dump($exception->getMessage());  // => string(34) "No user with email eve@example.com"
+}
+// #endregion default-exception
+
 // #region transform
 $nickname = fn (User $user): ?string => $user->nickname;
 $isActive = fn (User $user): bool => $user->active;

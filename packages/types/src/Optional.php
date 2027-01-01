@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Par\Types;
 
+use Closure;
 use Iterator;
 use IteratorIterator;
 use Par\Comparison\Equable;
@@ -27,8 +28,9 @@ final readonly class Optional implements Equable
 {
     /**
      * @param TValue|null $value
+     * @param (Closure(): Throwable)|null $defaultException
      */
-    private function __construct(private mixed $value)
+    private function __construct(private mixed $value, private ?Closure $defaultException = null)
     {
     }
 
@@ -89,7 +91,7 @@ final readonly class Optional implements Equable
     /**
      * Determines whether the other value is an optional that is also empty, or that contains an equal value.
      *
-     * Contained values are compared with {@see Values::equals()}.
+     * Contained values are compared with {@see Values::equals()}. The default exceptions are not compared.
      */
     public function equals(?Equable $other): bool
     {
@@ -115,15 +117,31 @@ final readonly class Optional implements Equable
     }
 
     /**
+     * Returns an optional with the same value, for which {@see self::get()} throws the exception from the supplier when it
+     * is empty.
+     *
+     * The results of {@see self::map()} and {@see self::filter()} keep the exception.
+     *
+     * @param callable(): Throwable $exceptionSupplier Only called when the exception is thrown
+     *
+     * @return self<TValue>
+     */
+    public function withDefaultException(callable $exceptionSupplier): self
+    {
+        return new self($this->value, $exceptionSupplier(...));
+    }
+
+    /**
      * Returns the value.
      *
      * @return TValue
      *
-     * @throws NoSuchElementException when the optional is empty
+     * @throws NoSuchElementException|Throwable when the optional is empty: the exception that was set with
+     *                                          {@see self::withDefaultException()}, or else a NoSuchElementException
      */
     public function get(): mixed
     {
-        return $this->orElseThrow(NoSuchElementException::emptyOptional(...));
+        return $this->orElseThrow($this->defaultException ?? NoSuchElementException::emptyOptional(...));
     }
 
     /**
@@ -137,7 +155,7 @@ final readonly class Optional implements Equable
      */
     public function map(callable $mapper): self
     {
-        return $this->value === null ? self::empty() : self::fromNullable($mapper($this->value));
+        return new self($this->value === null ? null : $mapper($this->value), $this->defaultException);
     }
 
     /**
@@ -150,7 +168,7 @@ final readonly class Optional implements Equable
      */
     public function filter(callable $predicate): self
     {
-        return $this->value === null || $predicate($this->value) ? $this : self::empty();
+        return $this->value === null || $predicate($this->value) ? $this : new self(null, $this->defaultException);
     }
 
     /**
@@ -211,7 +229,7 @@ final readonly class Optional implements Equable
     /**
      * Returns the value, or throws the exception from the supplier when the optional is empty.
      *
-     * Use {@see self::get()} to throw a {@see NoSuchElementException}.
+     * Use {@see self::get()} to throw the default exception of the optional.
      *
      * @param callable(): Throwable $exceptionSupplier Only called when the optional is empty
      *

@@ -25,8 +25,23 @@ iterator before.
 
 <<< @/examples/types/optional.php#read
 
-`get()` throws a `NoSuchElementException` when the optional is empty. Check `isPresent()` first, or use a
-[fallback](#falling-back-when-empty).
+`get()` throws a `NoSuchElementException` when the optional is empty. Check `isPresent()` first, use a
+[fallback](#falling-back-when-empty), or choose the exception yourself.
+
+### Choosing the exception
+
+The code that creates the optional often knows a better exception. Set it with `withDefaultException()`, and every caller
+of `get()` benefits. This method is not in version 0.1.0; it comes with the next release.
+
+<<< @/examples/types/optional.php#default-exception
+
+- It returns a new optional. The original does not change.
+- The callback only runs when `get()` throws the exception.
+- The results of `map()` and `filter()` keep the exception. `get()` therefore also throws it when a user was found, but a
+  later step made the optional empty.
+- `orElseThrow()` still throws the exception of the caller.
+- The exception does not count for [equality](#equality).
+- PHP cannot serialize closures, so an optional with its own exception cannot be serialized.
 
 ## Transforming the value
 

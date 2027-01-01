@@ -29,6 +29,9 @@ there is no user:
 
 <<< @/examples/types/why-optional.php#caller
 
+`find()` sets the exception with [`withDefaultException()`](./optional#choosing-the-exception), so a caller that cannot
+continue only needs `get()`. That method is not in version 0.1.0; it comes with the next release.
+
 ## Absence is hard to overlook
 
 The return type `Optional<User>` shows that there may be no user, and you cannot reach the user without going through the
