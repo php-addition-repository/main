@@ -15,7 +15,7 @@ footer when needed. Examples: `feat(parser): support nested expressions` and `do
 ### Changelogs
 
 When a change is noticeable to users of a package, update `packages/<package>/CHANGELOG.md` under `Unreleased` in the
-same pull request. A new package needs its own changelog. See "Changelogs" in `README.md` for the format.
+same pull request. A new package needs its own changelog. See "Changelogs" in `CONTRIBUTING.md` for the format.
 
 ### Documentation website
 

@@ -1,6 +1,6 @@
 {
   "name": "par/main",
-  "description": "Development workspace for PHP Additional Repository packages.",
+  "description": "Development workspace for PHP Addition Repository packages.",
   "type": "project",
   "license": "MIT",
   "minimum-stability": "stable",
