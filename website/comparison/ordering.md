@@ -1,21 +1,21 @@
-# Ordering
+# Ordering {since=0.1.0}
 
 Implement `Comparable` to let objects determine their own order.
 
-## Implementing Comparable
+## Implementing Comparable {since=0.1.0}
 
 <<< @/examples/comparison/ordering.php#implement
 
 The parameter type must be `Comparable`, not the name of your own class. PHP does not allow an implementation to accept
 less than the interface does. Check inside the method whether you support the value.
 
-## Comparing
+## Comparing {since=0.1.0}
 
 <<< @/examples/comparison/ordering.php#compare
 
 PHP rejects `null` and values that do not implement `Comparable` with a `TypeError`, before your method runs.
 
-## The Order enum
+## The Order enum {since=0.1.0}
 
 | Case | Backing value | Meaning of `$a->compare($b)` |
 |---|---|---|
@@ -27,7 +27,7 @@ The backing values are the ones that PHP's sort functions expect, so you can sor
 
 <<< @/examples/comparison/ordering.php#sort
 
-## Unsupported values
+## Unsupported values {since=0.1.0}
 
 Throw an `IncomparableException` when your class cannot be compared with the other object:
 

@@ -1,8 +1,8 @@
-# Comparing mixed values
+# Comparing mixed values {since=0.1.0}
 
 `Values` determines whether two values of any type are equal, without type coercion.
 
-## Comparing two values
+## Comparing two values {since=0.1.0}
 
 <<< @/examples/comparison/values.php#equals
 
@@ -16,7 +16,7 @@
 | Two date-times | their class, timezone and moment in time are the same |
 | Other objects | they are the same instance |
 
-## Comparing with several values
+## Comparing with several values {since=0.1.0}
 
 <<< @/examples/comparison/values.php#several
 
@@ -29,14 +29,14 @@
 
 The `In` methods accept any iterable and stop at the first match. A generator is then only partly consumed.
 
-## Date-times
+## Date-times {since=0.1.0}
 
 <<< @/examples/comparison/values.php#dates
 
 The same moment in two timezones is not equal, unlike with PHP's `==`. Microseconds count as well. When a local time
 occurs twice because daylight saving time ends, the two occurrences are not equal.
 
-## Static analysis
+## Static analysis {since=0.1.0}
 
 PHPStan narrows the type of the first value after a match. Inside `if (Values::equals($value, $string))`, `$value` is a
 `string`. When the other value is `Equable`, `$value` gets the type declared with

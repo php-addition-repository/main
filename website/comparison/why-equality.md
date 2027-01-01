@@ -1,4 +1,4 @@
-# Why equality by value?
+# Why equality by value? {since=0.1.0}
 
 Two objects can represent the same thing without being the same instance: two email addresses, two product codes, two
 amounts of money. PHP has no way for a class to define when that is the case. `Equable` adds it.

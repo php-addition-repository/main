@@ -5,6 +5,8 @@ on:
     branches: [ main ]
     paths:
       - website/**
+      # Decides which features the website labels as unreleased.
+      - packages/*/CHANGELOG.md
       - .github/workflows/website.yml
   workflow_dispatch:
 

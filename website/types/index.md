@@ -5,7 +5,7 @@ Generic value types for PHP:
 - [`Optional`](./optional) holds a value that may be absent. It spares you repeated `null` checks: see
   [Why use Optional?](./why-optional)
 - [`Result`](./result) holds either a result or the error that explains why there is none: see
-  [Why use Result?](./why-result) It is not in version 0.1.0; it comes with the next release.
+  [Why use Result?](./why-result)
 
 ## Installation
 
@@ -19,8 +19,8 @@ This also installs [`par/comparison`](/comparison/), which both types use for eq
 
 | Type | Purpose |
 |---|---|
-| [`Optional`](./optional) | Holds a value that may be absent |
-| [`Result`](./result) | The outcome of something that can fail: a result or an error |
-| [`NoSuchElementException`](./optional#reading-the-value) | Thrown when you read a value that is absent, such as the result of a failure |
+| [`Optional`](./optional) <Since page="types/optional" /> | Holds a value that may be absent |
+| [`Result`](./result) <Since page="types/result" /> | The outcome of something that can fail: a result or an error |
+| [`NoSuchElementException`](./optional#reading-the-value) <Since page="types/optional" /> | Thrown when you read a value that is absent, such as the result of a failure |
 
 `Optional` and `Result` are in the `Par\Types` namespace, and `NoSuchElementException` is in `Par\Types\Exception`.

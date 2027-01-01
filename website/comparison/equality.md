@@ -1,8 +1,8 @@
-# Equality
+# Equality {since=0.1.0}
 
 Implement `Equable` to let objects define when they are equal.
 
-## Implementing Equable
+## Implementing Equable {since=0.1.0}
 
 <<< @/examples/comparison/equality.php#implement
 
@@ -16,7 +16,7 @@ Implement `Equable` to let objects define when they are equal.
 If `$a->equals($b)` is true, `$b->equals($a)` must be true as well. Otherwise the result depends on which object you ask.
 :::
 
-## Static analysis
+## Static analysis {since=0.1.0}
 
 `@implements Equable<UserId>` is optional. It tells PHPStan which values this class can be equal to. After
 `$id->equals($other)` returns `true`, PHPStan then knows that `$other` is a `UserId`.
