@@ -2,15 +2,24 @@ import { defineConfig } from 'vitepress'
 
 const repository = 'https://github.com/php-addition-repository/main'
 
+// The site is served from https://php-addition-repository.github.io/main/.
+const base = '/main/'
+
 export default defineConfig({
   title: 'PHP Addition Repository',
   description: 'Small, independent PHP libraries for everyday logic.',
   lang: 'en',
-  // The site is served from https://php-addition-repository.github.io/main/.
-  base: '/main/',
+  base,
+  // VitePress does not add the base to links in the head.
+  head: [
+    ['link', { rel: 'icon', href: `${base}favicon.png`, type: 'image/png', sizes: '48x48' }],
+    ['link', { rel: 'icon', href: `${base}favicon.svg`, type: 'image/svg+xml', sizes: 'any' }],
+    ['link', { rel: 'apple-touch-icon', href: `${base}apple-touch-icon.png` }],
+  ],
   cleanUrls: true,
   themeConfig: {
     siteTitle: 'PAR',
+    logo: { light: '/logo.svg', dark: '/logo-dark.svg', alt: '' },
     nav: [
       { text: 'Get started', link: '/getting-started' },
       {

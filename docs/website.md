@@ -33,6 +33,15 @@ cover them. A page includes a part of a file by the name of its region:
 Write the output of a line after `// =>`. `tests/DocumentationExamplesTest.php` runs every file and compares these
 comments, in order, with the lines that the file really prints.
 
+## Logo
+
+The logo files are in `website/public`. `logo.svg` and `logo-dark.svg` (`php+`) are for the home page and the navigation
+bar, in light and dark mode. `favicon.svg` (`p+`) holds both colour schemes. When you change it, export `favicon.png`
+(48 pixels) and `apple-touch-icon.png` (180 pixels, on a white background) again.
+
+The letters are drawn for this project in the style of the PHP logo. Do not replace them with outlines of the
+[original logo](https://www.php.net/download-logos.php), because its CC BY-SA 4.0 licence would then apply.
+
 ## Adding a package
 
 1. Add the pages in `website/<package>` and the examples in `website/examples/<package>`.
