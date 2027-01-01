@@ -1,6 +1,7 @@
 # par/types
 
-Generic value types for PHP. The package currently contains one type: [`Optional`](./optional).
+Generic value types for PHP. The package currently contains one type: [`Optional`](./optional). It spares you
+repeated `null` checks: see [Why use Optional?](./why-optional)
 
 ## Installation
 

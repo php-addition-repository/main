@@ -27,6 +27,7 @@ export default defineConfig({
         text: 'par/comparison',
         items: [
           { text: 'Overview', link: '/comparison/' },
+          { text: 'Why equality by value?', link: '/comparison/why-equality' },
           { text: 'Ordering', link: '/comparison/ordering' },
           { text: 'Equality', link: '/comparison/equality' },
           { text: 'Comparing mixed values', link: '/comparison/values' },
@@ -36,6 +37,7 @@ export default defineConfig({
         text: 'par/types',
         items: [
           { text: 'Overview', link: '/types/' },
+          { text: 'Why use Optional?', link: '/types/why-optional' },
           { text: 'Optional', link: '/types/optional' },
         ],
       },

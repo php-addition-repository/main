@@ -1,6 +1,7 @@
 # par/comparison
 
-Contracts for ordering and equality, and helpers that compare values of any type.
+Contracts for ordering and equality, and helpers that compare values of any type. They let you compare objects by what they represent
+instead of by instance: see [Why equality by value?](./why-equality)
 
 ## Installation
 
