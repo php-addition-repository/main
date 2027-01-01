@@ -42,8 +42,10 @@ if ($kiwis->isFailure()) {
 $valid = Result::catching(JsonException::class, fn () => json_decode('[1, 2]', flags: JSON_THROW_ON_ERROR));
 $invalid = Result::catching(JsonException::class, fn () => json_decode('[1, 2', flags: JSON_THROW_ON_ERROR));
 
-var_dump($valid->isSuccess());  // => bool(true)
-var_dump($invalid->orElseGet(fn (JsonException $error) => $error->getMessage()));  // => string(12) "Syntax error"
+$isSyntaxError = fn (JsonException $error): bool => $error->getCode() === JSON_ERROR_SYNTAX;
+
+var_dump($valid->isSuccess());                  // => bool(true)
+var_dump($invalid->orElseGet($isSyntaxError));  // => bool(true)
 // #endregion catching
 
 // #region all
