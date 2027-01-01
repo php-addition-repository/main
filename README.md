@@ -30,6 +30,11 @@ Packages are developed here and published from their own read-only repositories.
 [`par/types`](packages/types/README.md) provides the generic `Optional` type for values that may be absent. It depends on
 `par/comparison` for equality.
 
+## Documentation website
+
+The user documentation of all packages is in [`website`](website) and is published on
+<https://php-addition-repository.github.io/main/>. See [Documentation website](docs/website.md).
+
 ## Changelogs
 
 Packages are versioned independently, so each package has its own changelog:

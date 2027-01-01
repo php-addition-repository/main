@@ -9,7 +9,7 @@ $finder = Finder::create()
     ->in(__DIR__)
     ->ignoreDotFiles(false)
     ->ignoreVCS(true)
-    ->exclude(['.git', '.junie', 'build', 'coverage', 'var/cache', 'vendor']);
+    ->exclude(['.git', '.junie', 'build', 'coverage', 'var/cache', 'vendor', 'website/node_modules']);
 
 return (new Config())
     ->setRules([

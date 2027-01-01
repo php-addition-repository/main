@@ -46,12 +46,29 @@ jobs:
       - name: Run PHPStan
         run: composer analyse
 
+  website:
+    name: Website
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      # Also fails on dead links between pages.
+      - name: Build website
+        working-directory: website
+        run: npm ci && npm run build
+
   # Required by the branch rules on main. Keep this name stable when the PHP matrix changes.
   ci-passed:
     name: CI passed
     if: always()
-    needs: [ composer ]
+    needs: [ composer, website ]
     runs-on: ubuntu-latest
     steps:
-      - name: Require every matrix job to succeed
-        run: test "${{ needs.composer.result }}" = "success"
+      - name: Require every job to succeed
+        run: test "${{ needs.composer.result }}" = "success" && test "${{ needs.website.result }}" = "success"

@@ -1,0 +1,46 @@
+# Documentation website
+
+The website is built with [VitePress](https://vitepress.dev) from the Markdown files in [`website`](../website). After a
+merge to `main` that changes that directory, the
+[Website workflow](https://github.com/php-addition-repository/main/actions/workflows/website.yml) publishes it on
+<https://php-addition-repository.github.io/main/>. CI builds the website for every pull request and fails on dead links
+between pages.
+
+The website describes the code on `main`. Mention the version when you document something that is not released yet.
+
+## Local preview
+
+This needs Node.js 20 or newer:
+
+```sh
+cd website
+npm install
+npm run dev
+```
+
+`package.json` overrides the Vite version, because the one that VitePress 1 asks for has known vulnerabilities in its
+development server. Remove the override when VitePress itself requires a patched version.
+
+## Examples
+
+Examples are PHP files in `website/examples`, so that `composer test`, `composer analyse` and `composer style:check`
+cover them. A page includes a part of a file by the name of its region:
+
+```md
+<<< @/examples/comparison/values.php#equals
+```
+
+Write the output of a line after `// =>`. `tests/DocumentationExamplesTest.php` runs every file and compares these
+comments, in order, with the lines that the file really prints.
+
+## Adding a package
+
+1. Add the pages in `website/<package>` and the examples in `website/examples/<package>`.
+2. Add the package to `nav` and `sidebar` in `website/.vitepress/config.js`.
+3. Add it to `website/index.md` and the table in `website/getting-started.md`.
+
+## Prerequisites
+
+An administrator sets the source under "Build and deployment" to "GitHub Actions" once, in the
+[Pages settings](https://github.com/php-addition-repository/main/settings/pages). Until then, the workflow fails at the
+deployment step.

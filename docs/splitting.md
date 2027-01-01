@@ -87,6 +87,7 @@ A package can be split when its directory has a `composer.json`, `LICENSE`, `REA
 4. Merge it only after steps 1 and 2. Otherwise the split of this package fails, and the settings workflow fails for
    every repository. After the merge, both workflows publish the package and apply the settings.
 5. [Release](releasing.md) the first version and register the package on Packagist.
+6. Add the package to the [documentation website](website.md#adding-a-package).
 
 ## Migrating an existing repository
 
