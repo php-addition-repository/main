@@ -8,6 +8,7 @@ parameters:
         analyseAndScan:
             - ./.git (?)
             - ./vendor
+            - ./website/node_modules (?)
             - ./var/cache
             - ./build (?)
             - ./coverage (?)

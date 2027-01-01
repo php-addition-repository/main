@@ -1,0 +1,39 @@
+# Get started
+
+PHP Addition Repository (PAR) is a collection of small PHP libraries. Each package is installed and versioned on its own.
+
+## Requirements
+
+- PHP 8.3 or a newer 8.x release
+- [Composer](https://getcomposer.org)
+
+## Choose a package
+
+| Package | Use it to | Install |
+|---|---|---|
+| [`par/comparison`](/comparison/) | order objects and determine whether values are equal | `composer require par/comparison` |
+| [`par/types`](/types/) | return a value that may be absent | `composer require par/types` |
+
+`par/types` uses `par/comparison` for equality, so Composer installs that package with it.
+
+## A first example
+
+<<< @/examples/getting-started.php#example
+
+The text after `// =>` in the examples is the output of that line.
+
+## Versions
+
+The packages follow [Semantic Versioning](https://semver.org). They are still at `0.x`, so a new minor version, such as
+`0.2.0`, may contain incompatible changes. Composer's default constraint, such as `^0.1`, does not install those
+automatically.
+
+Changes are listed per package:
+
+- [Changelog of `par/comparison`](https://github.com/php-addition-repository/main/blob/main/packages/comparison/CHANGELOG.md)
+- [Changelog of `par/types`](https://github.com/php-addition-repository/main/blob/main/packages/types/CHANGELOG.md)
+
+## Questions and problems
+
+Open an [issue on GitHub](https://github.com/php-addition-repository/main/issues). All packages are developed in that one
+repository.

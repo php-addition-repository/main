@@ -25,3 +25,8 @@ composer.phar
 # Packages
 packages/*/composer.lock
 packages/*/vendor
+
+# Documentation website
+/website/node_modules/
+/website/.vitepress/cache/
+/website/.vitepress/dist/
