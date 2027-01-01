@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Par\Types;
 
 use Par\Comparison\Equable;
+use Par\Comparison\Values;
+use Par\Types\Exception\NoSuchElementException;
 use Throwable;
 
 /**
- * The outcome of something that can fail: a {@see Success} with a result, or a {@see Failure} with an error.
+ * The outcome of something that can fail: a success with a result, or a failure with an error.
  *
  * The error can be any value. No method throws it, unless the caller asks for that with {@see self::orElseThrow()}.
  *
@@ -16,11 +18,17 @@ use Throwable;
  * @template-covariant TError
  *
  * @implements Equable<Result<mixed, mixed>>
- *
- * @phpstan-sealed Success|Failure
  */
-abstract readonly class Result implements Equable
+final readonly class Result implements Equable
 {
+    /**
+     * @param TResult|null $result Null on failure
+     * @param TError|null $error Null on success
+     */
+    private function __construct(private bool $success, private mixed $result, private mixed $error)
+    {
+    }
+
     /**
      * Creates a success. The result may be null, for example for an action that returns nothing.
      *
@@ -28,11 +36,11 @@ abstract readonly class Result implements Equable
      *
      * @param T $result
      *
-     * @return Success<T, never>
+     * @return self<T, never>
      */
-    public static function success(mixed $result = null): Success
+    public static function success(mixed $result = null): self
     {
-        return new Success($result);
+        return new self(true, $result, null);
     }
 
     /**
@@ -42,11 +50,11 @@ abstract readonly class Result implements Equable
      *
      * @param T $error
      *
-     * @return Failure<never, T>
+     * @return self<never, T>
      */
-    public static function failure(mixed $error): Failure
+    public static function failure(mixed $error): self
     {
-        return new Failure($error);
+        return new self(false, null, $error);
     }
 
     /**
@@ -105,20 +113,67 @@ abstract readonly class Result implements Equable
     }
 
     /**
-     * Determines whether this is a success, so that it has a result.
+     * Determines whether the other value is also a success with an equal result, or also a failure with an equal error.
      *
-     * @phpstan-assert-if-true Success<TResult, TError> $this
-     * @phpstan-assert-if-false Failure<TResult, TError> $this
+     * Results and errors are compared with {@see Values::equals()}.
      */
-    abstract public function isSuccess(): bool;
+    public function equals(?Equable $other): bool
+    {
+        return $other instanceof self
+            && $this->success === $other->success
+            && Values::equals($this->result, $other->result)
+            && Values::equals($this->error, $other->error);
+    }
+
+    /**
+     * Determines whether this is a success, so that it has a result.
+     */
+    public function isSuccess(): bool
+    {
+        return $this->success;
+    }
 
     /**
      * Determines whether this is a failure, so that it has an error.
-     *
-     * @phpstan-assert-if-true Failure<TResult, TError> $this
-     * @phpstan-assert-if-false Success<TResult, TError> $this
      */
-    abstract public function isFailure(): bool;
+    public function isFailure(): bool
+    {
+        return !$this->success;
+    }
+
+    /**
+     * Returns the result.
+     *
+     * @return TResult
+     *
+     * @throws NoSuchElementException on failure
+     */
+    public function result(): mixed
+    {
+        if (!$this->success) {
+            throw NoSuchElementException::missingResult();
+        }
+
+        /** @var TResult */
+        return $this->result;
+    }
+
+    /**
+     * Returns the error.
+     *
+     * @return TError
+     *
+     * @throws NoSuchElementException on success
+     */
+    public function error(): mixed
+    {
+        if ($this->success) {
+            throw NoSuchElementException::missingError();
+        }
+
+        /** @var TError */
+        return $this->error;
+    }
 
     /**
      * Applies the mapper to the result. A failure keeps its error.
@@ -129,7 +184,10 @@ abstract readonly class Result implements Equable
      *
      * @return self<T, TError>
      */
-    abstract public function map(callable $mapper): self;
+    public function map(callable $mapper): self
+    {
+        return $this->success ? self::success($mapper($this->result())) : self::failure($this->error());
+    }
 
     /**
      * Applies the mapper to the error. A success keeps its result.
@@ -140,7 +198,10 @@ abstract readonly class Result implements Equable
      *
      * @return self<TResult, T>
      */
-    abstract public function mapError(callable $mapper): self;
+    public function mapError(callable $mapper): self
+    {
+        return $this->success ? self::success($this->result()) : self::failure($mapper($this->error()));
+    }
 
     /**
      * Returns what the mapper makes of the result, for a next step that can fail as well. A failure keeps its error.
@@ -152,7 +213,10 @@ abstract readonly class Result implements Equable
      *
      * @return self<T, TError|E>
      */
-    abstract public function flatMap(callable $mapper): self;
+    public function flatMap(callable $mapper): self
+    {
+        return $this->success ? $mapper($this->result()) : self::failure($this->error());
+    }
 
     /**
      * Calls the action with the result, and returns the same object.
@@ -161,7 +225,14 @@ abstract readonly class Result implements Equable
      *
      * @return $this
      */
-    abstract public function peekSuccess(callable $action): static;
+    public function peekSuccess(callable $action): self
+    {
+        if ($this->success) {
+            $action($this->result());
+        }
+
+        return $this;
+    }
 
     /**
      * Calls the action with the error, and returns the same object.
@@ -170,7 +241,14 @@ abstract readonly class Result implements Equable
      *
      * @return $this
      */
-    abstract public function peekError(callable $action): static;
+    public function peekError(callable $action): self
+    {
+        if (!$this->success) {
+            $action($this->error());
+        }
+
+        return $this;
+    }
 
     /**
      * Returns the return value of the callback that fits the outcome.
@@ -183,7 +261,10 @@ abstract readonly class Result implements Equable
      *
      * @return TOnSuccess|TOnFailure
      */
-    abstract public function match(callable $onSuccess, callable $onFailure): mixed;
+    public function match(callable $onSuccess, callable $onFailure): mixed
+    {
+        return $this->success ? $onSuccess($this->result()) : $onFailure($this->error());
+    }
 
     /**
      * Returns the result, or the default on failure.
@@ -194,7 +275,10 @@ abstract readonly class Result implements Equable
      *
      * @return TResult|TDefault
      */
-    abstract public function orElse(mixed $default): mixed;
+    public function orElse(mixed $default): mixed
+    {
+        return $this->success ? $this->result() : $default;
+    }
 
     /**
      * Returns the result, or what the supplier makes of the error on failure.
@@ -205,7 +289,10 @@ abstract readonly class Result implements Equable
      *
      * @return TResult|TDefault
      */
-    abstract public function orElseGet(callable $supplier): mixed;
+    public function orElseGet(callable $supplier): mixed
+    {
+        return $this->success ? $this->result() : $supplier($this->error());
+    }
 
     /**
      * Returns the result, or throws the exception that the supplier makes of the error on failure.
@@ -216,12 +303,18 @@ abstract readonly class Result implements Equable
      *
      * @throws Throwable on failure
      */
-    abstract public function orElseThrow(callable $exceptionSupplier): mixed;
+    public function orElseThrow(callable $exceptionSupplier): mixed
+    {
+        return $this->success ? $this->result() : throw $exceptionSupplier($this->error());
+    }
 
     /**
      * Returns an optional with the result. It is empty on failure, or when the result is null.
      *
      * @return Optional<TResult>
      */
-    abstract public function toOptional(): Optional;
+    public function toOptional(): Optional
+    {
+        return $this->success ? Optional::fromNullable($this->result()) : Optional::empty();
+    }
 }

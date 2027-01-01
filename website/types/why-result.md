@@ -10,8 +10,8 @@ normal value.
 
 <<< @/examples/types/why-result.php#repository
 
-`Result<User, UserNotFound>` tells the caller both what to expect and what can fail. You cannot reach the user without
-dealing with the failure, because PHPStan reports a call to `result()` without a check.
+`Result<User, UserNotFound>` tells the caller both what to expect and what can fail. The methods that give you the user,
+such as `match()` and `orElse()`, also ask what to do on failure.
 
 ## Every step can fail, and you handle it once
 
@@ -24,7 +24,7 @@ handle that error yet.
 
 ## The caller decides whether to throw
 
-Nothing is thrown by itself. A caller that cannot continue asks for the exception:
+The error is never thrown by itself. A caller that cannot continue asks for the exception:
 
 <<< @/examples/types/why-result.php#throw
 

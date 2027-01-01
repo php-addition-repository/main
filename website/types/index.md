@@ -20,7 +20,7 @@ This also installs [`par/comparison`](/comparison/), which both types use for eq
 | Type | Purpose |
 |---|---|
 | [`Optional`](./optional) | Holds a value that may be absent |
-| [`Result`](./result) | The outcome of something that can fail: a `Success` or a `Failure` |
-| [`NoSuchElementException`](./optional#reading-the-value) | Thrown when you read an absent value of an `Optional` |
+| [`Result`](./result) | The outcome of something that can fail: a result or an error |
+| [`NoSuchElementException`](./optional#reading-the-value) | Thrown when you read a value that is absent, such as the result of a failure |
 
-`Optional`, `Result`, `Success` and `Failure` are in the `Par\Types` namespace, and `NoSuchElementException` is in `Par\Types\Exception`.
+`Optional` and `Result` are in the `Par\Types` namespace, and `NoSuchElementException` is in `Par\Types\Exception`.

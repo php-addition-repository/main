@@ -9,8 +9,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
-- Generic `Result` type for something that can fail: a `Success` with `result()`, or a `Failure` with `error()`. Create it
-  with `success()`, `failure()`, `catching()` for code that throws, or `all()` to combine results.
+- Generic `Result` type for something that can fail, created with `success()`, `failure()`, `catching()` for code that
+  throws, or `all()` to combine results.
+- `Result` methods to read the outcome: `isSuccess()`, `isFailure()`, `result()` and `error()`. The last two throw
+  `NoSuchElementException` when there is no result or error.
 - `Result` methods to transform the outcome or run a callback: `map()`, `mapError()`, `flatMap()`, `peekSuccess()`,
   `peekError()` and `match()`.
 - `Result` fallbacks on failure: `orElse()`, `orElseGet()` and `orElseThrow()`.

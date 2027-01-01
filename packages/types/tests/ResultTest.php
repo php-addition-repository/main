@@ -11,10 +11,9 @@ use JsonException;
 use LogicException;
 use Par\Comparison\Equable;
 use Par\Comparison\Values;
-use Par\Types\Failure;
+use Par\Types\Exception\NoSuchElementException;
 use Par\Types\Optional;
 use Par\Types\Result;
-use Par\Types\Success;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -22,8 +21,7 @@ use RuntimeException;
 use stdClass;
 
 #[CoversClass(Result::class)]
-#[CoversClass(Success::class)]
-#[CoversClass(Failure::class)]
+#[CoversClass(NoSuchElementException::class)]
 #[CoversClass(Optional::class)]
 final class ResultTest extends TestCase
 {
@@ -51,6 +49,23 @@ final class ResultTest extends TestCase
         yield 'exception' => [new LogicException()];
         yield 'object' => [new stdClass()];
         yield 'result' => [Result::failure('nested')];
+    }
+
+    public function testResultThrowsOnFailure(): void
+    {
+        $this->expectException(NoSuchElementException::class);
+        $this->expectExceptionMessage('Unable to get the result of a failure');
+
+        // The error is an exception, but must not be thrown itself.
+        Result::failure(new LogicException())->result();
+    }
+
+    public function testErrorThrowsOnSuccess(): void
+    {
+        $this->expectException(NoSuchElementException::class);
+        $this->expectExceptionMessage('Unable to get the error of a success');
+
+        Result::success()->error();
     }
 
     public function testSuccessWithoutArgumentContainsNull(): void

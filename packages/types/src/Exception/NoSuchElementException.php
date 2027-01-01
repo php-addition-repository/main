@@ -15,4 +15,14 @@ final class NoSuchElementException extends RuntimeException
     {
         return new self('Unable to get a value from an empty optional');
     }
+
+    public static function missingResult(): self
+    {
+        return new self('Unable to get the result of a failure');
+    }
+
+    public static function missingError(): self
+    {
+        return new self('Unable to get the error of a success');
+    }
 }

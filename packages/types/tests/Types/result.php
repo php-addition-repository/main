@@ -35,9 +35,9 @@ function resultTypes(
     LogicException $error,
     ?Equable $other,
 ): void {
-    assertType('Par\Types\Success<string, never>', Result::success('a' . random_int(1, 9)));
-    assertType('Par\Types\Success<null, never>', Result::success());
-    assertType('Par\Types\Failure<never, LogicException>', Result::failure($error));
+    assertType('Par\Types\Result<string, never>', Result::success('a' . random_int(1, 9)));
+    assertType('Par\Types\Result<null, never>', Result::success());
+    assertType('Par\Types\Result<never, LogicException>', Result::failure($error));
     assertType(
         'Par\Types\Result<int<1, 9>, JsonException>',
         Result::catching(JsonException::class, static fn (): int => random_int(1, 9)),
@@ -58,16 +58,8 @@ function resultTypes(
         }),
     );
 
-    if ($result->isSuccess()) {
-        assertType('string', $result->result());
-    } else {
-        assertType('LogicException', $result->error());
-    }
-    if ($result->isFailure()) {
-        assertType('LogicException', $result->error());
-    } else {
-        assertType('string', $result->result());
-    }
+    assertType('string', $result->result());
+    assertType('LogicException', $result->error());
     if ($result->equals($other)) {
         assertType('Par\Types\Result<mixed, mixed>', $other);
     }

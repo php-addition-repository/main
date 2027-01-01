@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 // #region introduction
+use Par\Types\Exception\NoSuchElementException;
 use Par\Types\Optional;
 use Par\Types\Result;
 
@@ -35,6 +36,12 @@ if ($apples->isSuccess()) {
 
 if ($kiwis->isFailure()) {
     var_dump($kiwis->error()->name);  // => string(14) "UnknownProduct"
+}
+
+try {
+    $kiwis->result();
+} catch (NoSuchElementException $exception) {
+    var_dump($exception->getMessage());  // => string(37) "Unable to get the result of a failure"
 }
 // #endregion read
 

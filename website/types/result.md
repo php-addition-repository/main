@@ -1,6 +1,6 @@
 # Result
 
-A `Result` is the outcome of something that can fail. It is either a `Success` with a result, or a `Failure` with an
+A `Result` is the outcome of something that can fail. It is either a success with a result, or a failure with an
 error. New to it? Start with [Why use Result?](./why-result)
 
 `Result` is not in version 0.1.0 of `par/types`; it comes with the next release.
@@ -44,11 +44,9 @@ empty when the result is `null`.
 
 <<< @/examples/types/result.php#read
 
-`result()` only exists on a `Success`, and `error()` only on a `Failure`. Check with `isSuccess()` or `isFailure()`
-first. If you forget, PHPStan reports it, and PHP throws an `Error` when it is the other outcome.
-
-Use these methods rather than `instanceof Success`. PHPStan then knows the type of the result and the error, which it
-loses with `instanceof`.
+`result()` throws a `NoSuchElementException` on failure, and `error()` does so on success. Check with `isSuccess()` or
+`isFailure()` first. PHPStan does not report a missing check, so prefer [`match()`](#handling-both-outcomes) or a
+[fallback](#falling-back-on-failure), which cannot go wrong that way.
 
 ## Transforming
 
@@ -84,7 +82,7 @@ error.
 | `orElseGet($supplier)` | calls the supplier with the error and returns its result |
 | `orElseThrow($supplier)` | calls the supplier with the error and throws the exception it returns |
 
-`orElseThrow()` is the only method that throws because of a failure. When the error is an exception itself, return it from
+`orElseThrow()` is the only method that can throw the error itself. When the error is an exception itself, return it from
 the callback: `orElseThrow(fn (Throwable $error) => $error)`.
 
 ## Equality
