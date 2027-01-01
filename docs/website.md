@@ -46,7 +46,9 @@ The letters are drawn for this project in the style of the PHP logo. Do not repl
 
 1. Add the pages in `website/<package>` and the examples in `website/examples/<package>`.
 2. Add the package to `nav` and `sidebar` in `website/.vitepress/config.js`.
-3. Add it to `website/index.md` and the table in `website/getting-started.md`.
+3. Add it to `website/index.md` and the tables in `website/getting-started.md` and `README.md`.
+4. Keep the README of the package short: what it is for, installation, one example, and links to the website. Use full
+   URLs, because Packagist and the split repository show the README as well.
 
 ## Prerequisites
 
