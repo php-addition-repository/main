@@ -136,3 +136,16 @@ var_dump($one->equals(Optional::fromNullable('1')));  // => bool(false)
 var_dump($nobody->equals(Optional::empty()));         // => bool(true)
 var_dump($nobody->equals(null));                      // => bool(false)
 // #endregion equality
+
+// #region serialization
+$stored = serialize(Optional::fromNullable('Ada')->orElse(null));
+$restored = Optional::fromNullable(unserialize($stored));
+
+var_dump($restored->get());  // => string(3) "Ada"
+
+try {
+    serialize($restored);
+} catch (LogicException $exception) {
+    var_dump($exception->getMessage());  // => string(61) "An optional cannot be serialized, serialize its value instead"
+}
+// #endregion serialization

@@ -404,6 +404,39 @@ final class OptionalTest extends TestCase
     /**
      * @param Optional<mixed> $optional
      */
+    #[DataProvider('provideOptionalsToSerialize')]
+    public function testSerializationIsBlocked(Optional $optional): void
+    {
+        $this->expectException(LogicException::class);
+        $this->expectExceptionMessage('An optional cannot be serialized, serialize its value instead');
+
+        serialize($optional);
+    }
+
+    /**
+     * @return iterable<string, array{Optional<mixed>}>
+     */
+    public static function provideOptionalsToSerialize(): iterable
+    {
+        yield 'empty' => [Optional::empty()];
+        yield 'present' => [Optional::fromNullable('value')];
+        yield 'with its own exception' => [
+            Optional::fromNullable('value')->withDefaultException(static fn (): LogicException => new LogicException()),
+        ];
+    }
+
+    public function testUnserializationIsBlocked(): void
+    {
+        $this->expectException(LogicException::class);
+        $this->expectExceptionMessage('An optional cannot be unserialized');
+
+        // The format of version 0.1.0, which did not block serialization.
+        unserialize("O:18:\"Par\\Types\\Optional\":1:{s:25:\"\0Par\\Types\\Optional\0value\";i:1;}");
+    }
+
+    /**
+     * @param Optional<mixed> $optional
+     */
     private static function assertGetThrows(LogicException $expected, Optional $optional): void
     {
         try {

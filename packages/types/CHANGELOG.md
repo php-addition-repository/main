@@ -13,6 +13,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `Optional::map()` and `Optional::filter()` accept a second argument for the default exception of their result: `false`
   (the default) resets it, `true` keeps it, and a callable sets another one.
 
+### Changed
+
+- **Breaking:** an `Optional` can no longer be serialized or unserialized. Both throw a `LogicException`, also for data
+  that was serialized with version 0.1.0. Serialize the value instead, for example with `orElse(null)`.
+
 ## [0.1.0] - 2027-01-01
 
 ### Added

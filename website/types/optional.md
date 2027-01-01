@@ -39,7 +39,6 @@ of `get()` benefits. This method is not in version 0.1.0; it comes with the next
 - The callback only runs when `get()` throws the exception.
 - `orElseThrow()` still throws the exception of the caller.
 - The exception does not count for [equality](#equality).
-- PHP cannot serialize closures, so an optional with its own exception cannot be serialized.
 
 ## Transforming the value
 
@@ -93,6 +92,16 @@ A fallback is never used for a present value, not even for `false` or `''`. `orE
 <<< @/examples/types/optional.php#equality
 
 An optional never equals `null` or an `Equable` of another type, even when it contains an equal value.
+
+## Serialization
+
+An optional cannot be serialized, because it holds a callback for its exception and PHP cannot serialize closures.
+`serialize()` and `unserialize()` throw a `LogicException`, also for an object that contains an optional. Store the value
+instead, and create the optional again when you read it:
+
+<<< @/examples/types/optional.php#serialization
+
+Version 0.1.0 did not block serialization yet.
 
 ## Static analysis
 

@@ -7,6 +7,7 @@ namespace Par\Types;
 use Closure;
 use Iterator;
 use IteratorIterator;
+use LogicException;
 use Par\Comparison\Equable;
 use Par\Comparison\Values;
 use Par\Types\Exception\NoSuchElementException;
@@ -19,7 +20,7 @@ use function key;
 /**
  * A value that may be absent.
  *
- * Null always means absent, so a present value is never null.
+ * Null always means absent, so a present value is never null. An optional cannot be serialized.
  *
  * @template-covariant TValue
  *
@@ -28,11 +29,17 @@ use function key;
 final readonly class Optional implements Equable
 {
     /**
-     * @param TValue|null $value
-     * @param (Closure(): Throwable)|null $exceptionSupplier
+     * @var Closure(): Throwable
      */
-    private function __construct(private mixed $value, private ?Closure $exceptionSupplier = null)
+    private Closure $exceptionSupplier;
+
+    /**
+     * @param TValue|null $value
+     * @param (Closure(): Throwable)|null $exceptionSupplier Null for a {@see NoSuchElementException}
+     */
+    private function __construct(private mixed $value, ?Closure $exceptionSupplier = null)
     {
+        $this->exceptionSupplier = $exceptionSupplier ?? NoSuchElementException::emptyOptional(...);
     }
 
     /**
@@ -142,7 +149,7 @@ final readonly class Optional implements Equable
      */
     public function get(): mixed
     {
-        return $this->orElseThrow($this->exceptionSupplier ?? NoSuchElementException::emptyOptional(...));
+        return $this->orElseThrow($this->exceptionSupplier);
     }
 
     /**
@@ -253,6 +260,28 @@ final readonly class Optional implements Equable
     public function orElseThrow(callable $exceptionSupplier): mixed
     {
         return $this->value ?? throw $exceptionSupplier();
+    }
+
+    /**
+     * Blocks serialization, because the exception supplier is a closure, which PHP cannot serialize.
+     *
+     * @throws LogicException always
+     */
+    public function __serialize(): never
+    {
+        throw new LogicException('An optional cannot be serialized, serialize its value instead');
+    }
+
+    /**
+     * Blocks unserialization, also of data that was serialized before it was blocked.
+     *
+     * @param array<mixed> $data
+     *
+     * @throws LogicException always
+     */
+    public function __unserialize(array $data): never
+    {
+        throw new LogicException('An optional cannot be unserialized');
     }
 
     /**
