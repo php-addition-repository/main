@@ -19,7 +19,7 @@ export default defineConfig({
   cleanUrls: true,
   themeConfig: {
     siteTitle: 'PAR',
-    logo: { light: '/logo-small.svg', dark: '/logo-small-dark.svg', alt: '' },
+    logo: { light: '/logo.svg', dark: '/logo-dark.svg', alt: '' },
     nav: [
       { text: 'Get started', link: '/getting-started' },
       {

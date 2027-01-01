@@ -5,10 +5,14 @@
 }
 
 .VPHero .image-container {
-  height: 200px;
+  height: 250px;
 }
 
 @media (min-width: 640px) {
+  .VPHero .image-container {
+    height: 300px;
+  }
+
   .VPHero .image-src {
     width: 300px;
   }
