@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.1.0] - 2027-01-01
+
 ### Added
 
 - Generic `Optional` type for values that may be absent, created with `empty()`, `fromNullable()` or `fromCurrent()`.
@@ -16,4 +18,5 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `Optional` fallbacks for an absent value: `orElse()`, `orElseGet()` and `orElseThrow()`.
 - Equality between optionals through the `Equable` contract of `par/comparison`.
 
-[Unreleased]: https://github.com/php-addition-repository/main/commits/main/packages/types
+[Unreleased]: https://github.com/php-addition-repository/main/compare/types/v0.1.0...main
+[0.1.0]: https://github.com/php-addition-repository/main/tree/types/v0.1.0/packages/types
