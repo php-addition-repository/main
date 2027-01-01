@@ -37,8 +37,6 @@ of `get()` benefits. This method is not in version 0.1.0; it comes with the next
 
 - It returns a new optional. The original does not change.
 - The callback only runs when `get()` throws the exception.
-- The results of `map()` and `filter()` keep the exception. `get()` therefore also throws it when a user was found, but a
-  later step made the optional empty.
 - `orElseThrow()` still throws the exception of the caller.
 - The exception does not count for [equality](#equality).
 - PHP cannot serialize closures, so an optional with its own exception cannot be serialized.
@@ -51,6 +49,22 @@ of `get()` benefits. This method is not in version 0.1.0; it comes with the next
 - `filter()` keeps the value when the callback returns `true`, and otherwise returns an empty optional.
 
 On an empty optional, both return an empty optional without calling the callback.
+
+### The exception of the result
+
+Both methods return a new optional, which does not keep an [exception that you chose](#choosing-the-exception). Use the
+second argument, `$exceptionSupplier`, to change that. Like `withDefaultException()`, it is not in version 0.1.0.
+
+| Value | `get()` on an empty result throws |
+|---|---|
+| `false` (default) | `NoSuchElementException` |
+| `true` | the exception of the original optional |
+| a callback | the exception that the callback returns |
+
+<<< @/examples/types/optional.php#transform-exception
+
+With `true`, the exception is also thrown when there was a user, but the step made the optional empty. Choose another
+exception when that would be misleading. In a chain, each step decides for its own result.
 
 ## Running a callback
 

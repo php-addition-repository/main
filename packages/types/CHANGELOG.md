@@ -9,8 +9,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
-- `Optional::withDefaultException()` sets the exception that `get()` throws when the optional is empty. The results of
-  `map()` and `filter()` keep it.
+- `Optional::withDefaultException()` sets the exception that `get()` throws when the optional is empty.
+- `Optional::map()` and `Optional::filter()` accept a second argument for the default exception of their result: `false`
+  (the default) resets it, `true` keeps it, and a callable sets another one.
 
 ## [0.1.0] - 2027-01-01
 

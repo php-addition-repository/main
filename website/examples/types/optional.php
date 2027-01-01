@@ -83,6 +83,27 @@ var_dump($bob->filter($isActive)->isEmpty());              // => bool(true)
 var_dump($bob->map($nickname)->isEmpty());                 // => bool(true)
 // #endregion transform
 
+// #region transform-exception
+final class NicknameNotFound extends DomainException
+{
+}
+
+$eve = findUserWithException('eve@example.com');
+$bob = findUserWithException('bob@example.com');
+
+try {
+    $eve->map($nickname, exceptionSupplier: true)->get();
+} catch (UserNotFound $exception) {
+    var_dump($exception->getMessage());  // => string(34) "No user with email eve@example.com"
+}
+
+try {
+    $bob->map($nickname, exceptionSupplier: fn () => new NicknameNotFound('No nickname'))->get();
+} catch (NicknameNotFound $exception) {
+    var_dump($exception->getMessage());  // => string(11) "No nickname"
+}
+// #endregion transform-exception
+
 // #region callback
 $ada->ifPresent(function (User $user): void {
     var_dump("Welcome, {$user->name}");  // => string(12) "Welcome, Ada"

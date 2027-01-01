@@ -13,6 +13,7 @@ use Par\Types\Exception\NoSuchElementException;
 use Throwable;
 
 use function is_array;
+use function is_callable;
 use function key;
 
 /**
@@ -120,7 +121,7 @@ final readonly class Optional implements Equable
      * Returns an optional with the same value, for which {@see self::get()} throws the exception from the supplier when it
      * is empty.
      *
-     * The results of {@see self::map()} and {@see self::filter()} keep the exception.
+     * The results of {@see self::map()} and {@see self::filter()} only keep the exception when you ask for it.
      *
      * @param callable(): Throwable $exceptionSupplier Only called when the exception is thrown
      *
@@ -150,12 +151,18 @@ final readonly class Optional implements Equable
      * @template TResult
      *
      * @param callable(TValue): (TResult|null) $mapper Only called when there is a value
+     * @param bool|(callable(): Throwable) $exceptionSupplier The default exception of the result: false resets it to a
+     *                                                        {@see NoSuchElementException}, true keeps the one of this
+     *                                                        optional, and a callable sets another one
      *
      * @return self<TResult>
      */
-    public function map(callable $mapper): self
+    public function map(callable $mapper, bool|callable $exceptionSupplier = false): self
     {
-        return new self($this->value === null ? null : $mapper($this->value), $this->defaultException);
+        return new self(
+            $this->value === null ? null : $mapper($this->value),
+            $this->resolveDefaultException($exceptionSupplier),
+        );
     }
 
     /**
@@ -163,12 +170,18 @@ final readonly class Optional implements Equable
      * returns false.
      *
      * @param callable(TValue): bool $predicate Only called when there is a value
+     * @param bool|(callable(): Throwable) $exceptionSupplier The default exception of the result: false resets it to a
+     *                                                        {@see NoSuchElementException}, true keeps the one of this
+     *                                                        optional, and a callable sets another one
      *
      * @return self<TValue>
      */
-    public function filter(callable $predicate): self
+    public function filter(callable $predicate, bool|callable $exceptionSupplier = false): self
     {
-        return $this->value === null || $predicate($this->value) ? $this : new self(null, $this->defaultException);
+        return new self(
+            $this->value !== null && $predicate($this->value) ? $this->value : null,
+            $this->resolveDefaultException($exceptionSupplier),
+        );
     }
 
     /**
@@ -240,5 +253,19 @@ final readonly class Optional implements Equable
     public function orElseThrow(callable $exceptionSupplier): mixed
     {
         return $this->value ?? throw $exceptionSupplier();
+    }
+
+    /**
+     * @param bool|(callable(): Throwable) $exceptionSupplier
+     *
+     * @return (Closure(): Throwable)|null
+     */
+    private function resolveDefaultException(bool|callable $exceptionSupplier): ?Closure
+    {
+        if (is_callable($exceptionSupplier)) {
+            return $exceptionSupplier(...);
+        }
+
+        return $exceptionSupplier ? $this->defaultException : null;
     }
 }

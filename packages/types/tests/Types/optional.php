@@ -71,6 +71,11 @@ function optionalTypes(
         return $item;
     });
     assertType('Par\Types\Optional<string>', $optional->filter(static fn (string $item): bool => $item !== ''));
+    assertType('Par\Types\Optional<int<0, max>>', $optional->map(strlen(...), true));
+    assertType(
+        'Par\Types\Optional<string>',
+        $optional->filter(static fn (string $item): bool => $item !== '', static fn () => new LogicException()),
+    );
     $optional->ifPresent(static function ($item): void {
         assertType('string', $item);
     });

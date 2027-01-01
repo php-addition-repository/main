@@ -307,21 +307,68 @@ final class OptionalTest extends TestCase
         $optional->get();
     }
 
-    public function testMapAndFilterKeepTheDefaultException(): void
+    /**
+     * @param callable(Optional<string>, bool|callable): Optional<mixed> $step
+     */
+    #[DataProvider('provideStepsWithAnEmptyResult')]
+    public function testMapAndFilterResetKeepOrReplaceTheDefaultException(string $value, callable $step): void
     {
-        $exception = new LogicException('No user');
-        $supplier = static fn (): LogicException => $exception;
-        $empty = self::emptyString()->withDefaultException($supplier);
-        $present = Optional::fromNullable('value')->withDefaultException($supplier);
-        $toNull = static fn (string $value): ?string => null;
-        $never = static fn (string $value): bool => false;
-        $always = static fn (string $value): bool => true;
+        $own = new LogicException('Own');
+        $other = new LogicException('Other');
+        $optional = Optional::fromNullable($value === '' ? null : $value)
+            ->withDefaultException(static fn (): LogicException => $own);
 
-        self::assertGetThrows($exception, $empty->map(strlen(...)));
-        self::assertGetThrows($exception, $empty->filter($always));
-        self::assertGetThrows($exception, $present->map($toNull));
-        self::assertGetThrows($exception, $present->filter($never));
-        self::assertGetThrows($exception, $present->map(strtoupper(...))->filter($always)->map($toNull));
+        self::assertGetThrows($own, $step($optional, true));
+        self::assertGetThrows($other, $step($optional, static fn (): LogicException => $other));
+
+        $this->expectException(NoSuchElementException::class);
+
+        $step($optional, false)->get();
+    }
+
+    /**
+     * @return iterable<string, array{string, callable(Optional<string>, bool|callable(): LogicException): Optional<mixed>}>
+     */
+    public static function provideStepsWithAnEmptyResult(): iterable
+    {
+        $map = static fn (Optional $optional, bool|callable $supplier): Optional
+            => $optional->map(static fn (): ?string => null, $supplier);
+        $filter = static fn (Optional $optional, bool|callable $supplier): Optional
+            => $optional->filter(static fn (): bool => false, $supplier);
+
+        yield 'map without a value' => ['', $map];
+        yield 'map to null' => ['value', $map];
+        yield 'filter without a value' => ['', $filter];
+        yield 'filter without a match' => ['value', $filter];
+    }
+
+    public function testMapAndFilterResetTheDefaultExceptionByDefault(): void
+    {
+        $optional = self::emptyString()->withDefaultException(self::neverCalled(...));
+
+        foreach ([$optional->map(strlen(...)), $optional->filter(static fn (): bool => true)] as $result) {
+            try {
+                $result->get();
+                self::fail('No exception was thrown.');
+            } catch (NoSuchElementException) {
+                self::assertIsEmpty($result);
+            }
+        }
+    }
+
+    public function testAMatchingFilterAlsoAppliesTheExceptionArgument(): void
+    {
+        $own = new LogicException('Own');
+        $optional = Optional::fromNullable('value')->withDefaultException(static fn (): LogicException => $own);
+        $matches = static fn (): bool => true;
+        $toNull = static fn (): ?string => null;
+
+        self::assertContainsValue('value', $optional->filter($matches));
+        self::assertGetThrows($own, $optional->filter($matches, true)->map($toNull, true));
+
+        $this->expectException(NoSuchElementException::class);
+
+        $optional->filter($matches)->map($toNull, true)->get();
     }
 
     public function testTheDefaultExceptionIsOnlyCreatedWhenItIsThrown(): void
