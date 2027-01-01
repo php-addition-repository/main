@@ -29,9 +29,9 @@ final readonly class Optional implements Equable
 {
     /**
      * @param TValue|null $value
-     * @param (Closure(): Throwable)|null $defaultException
+     * @param (Closure(): Throwable)|null $exceptionSupplier
      */
-    private function __construct(private mixed $value, private ?Closure $defaultException = null)
+    private function __construct(private mixed $value, private ?Closure $exceptionSupplier = null)
     {
     }
 
@@ -142,7 +142,7 @@ final readonly class Optional implements Equable
      */
     public function get(): mixed
     {
-        return $this->orElseThrow($this->defaultException ?? NoSuchElementException::emptyOptional(...));
+        return $this->orElseThrow($this->exceptionSupplier ?? NoSuchElementException::emptyOptional(...));
     }
 
     /**
@@ -161,7 +161,7 @@ final readonly class Optional implements Equable
     {
         return new self(
             $this->value === null ? null : $mapper($this->value),
-            $this->resolveDefaultException($exceptionSupplier),
+            $this->resolveExceptionSupplier($exceptionSupplier),
         );
     }
 
@@ -180,7 +180,7 @@ final readonly class Optional implements Equable
     {
         return new self(
             $this->value !== null && $predicate($this->value) ? $this->value : null,
-            $this->resolveDefaultException($exceptionSupplier),
+            $this->resolveExceptionSupplier($exceptionSupplier),
         );
     }
 
@@ -260,12 +260,12 @@ final readonly class Optional implements Equable
      *
      * @return (Closure(): Throwable)|null
      */
-    private function resolveDefaultException(bool|callable $exceptionSupplier): ?Closure
+    private function resolveExceptionSupplier(bool|callable $exceptionSupplier): ?Closure
     {
         if (is_callable($exceptionSupplier)) {
             return $exceptionSupplier(...);
         }
 
-        return $exceptionSupplier ? $this->defaultException : null;
+        return $exceptionSupplier ? $this->exceptionSupplier : null;
     }
 }
