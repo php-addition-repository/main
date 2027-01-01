@@ -22,7 +22,6 @@ final class SplitTest extends TestCase
     {
         $this->root = sys_get_temp_dir() . '/par-split-' . bin2hex(random_bytes(8));
         $this->monorepo = $this->root . '/monorepo';
-        $this->remote = $this->root . '/remotes/comparison.git';
 
         mkdir($this->monorepo . '/packages/comparison', 0777, true);
         $this->git($this->monorepo, 'init', '--quiet', '--initial-branch=main');
@@ -30,8 +29,7 @@ final class SplitTest extends TestCase
         $this->commitFile('README.md', 'Workspace');
         $this->commitFile('packages/comparison/one.txt', 'one');
 
-        mkdir($this->remote, 0777, true);
-        $this->git($this->remote, 'init', '--quiet', '--bare', '--initial-branch=main');
+        $this->remote = $this->createRemote('comparison');
         $this->protectRemote(false, []);
     }
 
@@ -283,39 +281,56 @@ final class SplitTest extends TestCase
 
     public function testConsumerInstallsTheReleasedPackage(): void
     {
-        $package = dirname(__DIR__) . '/packages/comparison';
-        [$status, $output] = $this->execute($this->root, ['cp', '-R', $package, $this->monorepo . '/packages']);
-        self::assertSame(0, $status, $output);
-        $this->git($this->monorepo, 'add', '--all');
-        $this->git($this->monorepo, 'commit', '--quiet', '-m', 'Add the real package');
+        $this->addRealPackage('comparison');
         $this->tagRelease('0.1.0');
         $this->assertSplitSucceeds('release', 'comparison', 'comparison/v0.1.0');
 
-        $consumer = $this->root . '/consumer';
-        mkdir($consumer);
-        file_put_contents($consumer . '/composer.json', json_encode([
-            'repositories' => [['type' => 'vcs', 'url' => $this->remote], ['packagist.org' => false]],
-            'require' => ['par/comparison' => '^0.1'],
-        ], JSON_THROW_ON_ERROR));
-        file_put_contents($consumer . '/run.php', <<<'PHP'
-            <?php
-            require 'vendor/autoload.php';
-            echo json_encode([
+        [$status, $output] = $this->installInConsumer('par/comparison', [$this->remote]);
+        self::assertSame(0, $status, $output);
+
+        self::assertSame(
+            ['v0.1.0', ['par/comparison'], true, false, false],
+            $this->runInConsumer(<<<'PHP'
                 Composer\InstalledVersions::getPrettyVersion('par/comparison'),
                 array_values(array_diff(Composer\InstalledVersions::getInstalledPackages(), ['__root__'])),
                 Par\Comparison\Values::equals(1, 1),
                 Par\Comparison\Values::equals(1, '1'),
                 class_exists('Par\Comparison\Tests\ValuesTest'),
-            ]);
-            PHP);
-        [$status, $output] = $this->execute($consumer, ['composer', 'install', '--no-interaction']);
-        self::assertSame(0, $status, $output);
-        [$status, $output] = $this->execute($consumer, [PHP_BINARY, 'run.php']);
+                PHP),
+        );
+    }
 
+    public function testConsumerOfTypesNeedsAReleaseOfComparison(): void
+    {
+        $types = $this->createRemote('types');
+        $this->addRealPackage('comparison');
+        $this->addRealPackage('types');
+        $this->tagRelease('0.1.0', 'types');
+        $this->assertSplitSucceeds('update', 'comparison');
+        $this->assertSplitSucceeds('release', 'types', 'types/v0.1.0');
+
+        [$status, $output] = $this->installInConsumer('par/types', [$this->remote, $types]);
+        self::assertNotSame(0, $status, $output);
+        self::assertStringContainsString('par/types v0.1.0 requires par/comparison ^0.1', $output);
+
+        $this->tagRelease('0.1.0');
+        $this->assertSplitSucceeds('release', 'comparison', 'comparison/v0.1.0');
+
+        [$status, $output] = $this->installInConsumer('par/types', [$this->remote, $types]);
         self::assertSame(0, $status, $output);
+        self::assertEqualsCanonicalizing(
+            ['par/comparison', 'par/types'],
+            $this->runInConsumer(
+                "...array_diff(Composer\\InstalledVersions::getInstalledPackages(), ['__root__'])",
+            ),
+        );
         self::assertSame(
-            ['v0.1.0', ['par/comparison'], true, false, false],
-            json_decode($output, true, flags: JSON_THROW_ON_ERROR),
+            [true, false, false],
+            $this->runInConsumer(<<<'PHP'
+                Par\Types\Optional::fromNullable(1)->equals(Par\Types\Optional::fromNullable(1)),
+                Par\Types\Optional::fromNullable(1)->equals(Par\Types\Optional::fromNullable('1')),
+                class_exists('Par\Types\Tests\OptionalTest'),
+                PHP),
         );
     }
 
@@ -337,10 +352,64 @@ final class SplitTest extends TestCase
         $this->git($this->monorepo, 'commit', '--quiet', '-m', 'Add ' . $path);
     }
 
-    private function tagRelease(string $version): void
+    private function createRemote(string $package): string
     {
-        $this->commitFile('packages/comparison/CHANGELOG.md', "# Changelog\n\n## [$version] - 2027-01-31\n");
-        $this->git($this->monorepo, 'tag', 'comparison/v' . $version);
+        $remote = $this->root . '/remotes/' . $package . '.git';
+        mkdir($remote, 0777, true);
+        $this->git($remote, 'init', '--quiet', '--bare', '--initial-branch=main');
+
+        return $remote;
+    }
+
+    private function addRealPackage(string $package): void
+    {
+        $source = dirname(__DIR__) . '/packages/' . $package;
+        [$status, $output] = $this->execute($this->root, ['cp', '-R', $source, $this->monorepo . '/packages']);
+        self::assertSame(0, $status, $output);
+        $this->git($this->monorepo, 'add', '--all');
+        $this->git($this->monorepo, 'commit', '--quiet', '-m', 'Add the real ' . $package);
+    }
+
+    private function tagRelease(string $version, string $package = 'comparison'): void
+    {
+        $this->commitFile("packages/$package/CHANGELOG.md", "# Changelog\n\n## [$version] - 2027-01-31\n");
+        $this->git($this->monorepo, 'tag', "$package/v$version");
+    }
+
+    /**
+     * Installs a package in a new Composer project that only knows the given split repositories.
+     *
+     * @param list<string> $remotes
+     *
+     * @return array{int, string}
+     */
+    private function installInConsumer(string $package, array $remotes): array
+    {
+        $consumer = $this->root . '/consumer';
+        $this->execute($this->root, ['rm', '-rf', $consumer]);
+        mkdir($consumer);
+        $repositories = array_map(static fn (string $url): array => ['type' => 'vcs', 'url' => $url], $remotes);
+        file_put_contents($consumer . '/composer.json', json_encode([
+            'repositories' => [...$repositories, ['packagist.org' => false]],
+            'require' => [$package => '^0.1'],
+        ], JSON_THROW_ON_ERROR));
+
+        return $this->execute($consumer, ['composer', 'install', '--no-interaction']);
+    }
+
+    /**
+     * Evaluates a list of PHP expressions in the consumer project.
+     */
+    private function runInConsumer(string $expressions): mixed
+    {
+        file_put_contents(
+            $this->root . '/consumer/run.php',
+            "<?php\nrequire 'vendor/autoload.php';\necho json_encode([\n$expressions\n]);\n",
+        );
+        [$status, $output] = $this->execute($this->root . '/consumer', [PHP_BINARY, 'run.php']);
+        self::assertSame(0, $status, $output);
+
+        return json_decode($output, true, flags: JSON_THROW_ON_ERROR);
     }
 
     /**

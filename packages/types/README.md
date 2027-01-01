@@ -2,6 +2,9 @@
 
 Generic value types for PHP 8.3 and newer 8.x releases.
 
+This package is developed in [`php-addition-repository/main`](https://github.com/php-addition-repository/main), where
+issues and pull requests are welcome. The `php-addition-repository/types` repository is a read-only copy.
+
 ## Installation
 
 ```sh

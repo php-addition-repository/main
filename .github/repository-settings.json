@@ -9,6 +9,10 @@
         "comparison": {
             "description": "Comparison contracts and ordering primitives for PHP.",
             "homepage": "https://github.com/php-addition-repository/main/tree/main/packages/comparison"
+        },
+        "types": {
+            "description": "Generic value types for PHP, starting with Optional.",
+            "homepage": "https://github.com/php-addition-repository/main/tree/main/packages/types"
         }
     }
 }

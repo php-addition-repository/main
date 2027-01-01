@@ -13,7 +13,8 @@ Fix a mistake with a new version.
   [Split workflow](https://github.com/php-addition-repository/main/actions/workflows/split.yml) reports
   `Write access: yes`. See [Splitting packages](splitting.md#prerequisites). Releases need no other credentials.
 - You can push tags to `php-addition-repository/main`.
-- Every `par/*` package that this package requires is already released in a version that satisfies its constraint.
+- Every `par/*` package that this package requires is already released in a version that satisfies its constraint. For
+  example, release `par/comparison` before a version of `par/types` that needs it. The workflow does not check this.
 - `composer require` finds the package only after it is registered on [Packagist](https://packagist.org) with the URL of
   the split repository. Until then, consumers must add that repository to their `composer.json` as a `vcs` repository.
 
@@ -57,7 +58,7 @@ The release stops without changing the split repository when:
 - the split repository has commits that are not in the split.
 
 If the version is not in the split repository, nothing was published. After a temporary failure, run `release` in the
-Split workflow with the same tag. When the tagged commit itself is wrong, delete the tag here with
+Split workflow with the same package and tag. When the tagged commit itself is wrong, delete the tag here with
 `git push --delete origin <tag>` and `git tag --delete <tag>`, fix the problem, and tag again.
 
 Releasing a version that is already published from the same contents changes nothing, so repeating a release is safe.
