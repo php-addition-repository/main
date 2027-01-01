@@ -7,6 +7,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Generic `Result` type for something that can fail: a `Success` with `result()`, or a `Failure` with `error()`. Create it
+  with `success()`, `failure()`, `catching()` for code that throws, or `all()` to combine results.
+- `Result` methods to transform the outcome or run a callback: `map()`, `mapError()`, `flatMap()`, `peekSuccess()`,
+  `peekError()` and `match()`.
+- `Result` fallbacks on failure: `orElse()`, `orElseGet()` and `orElseThrow()`.
+- Equality between results through the `Equable` contract of `par/comparison`.
+- `Optional::toResult()` and `Result::toOptional()` to convert between the two types.
+
 ## [0.1.0] - 2027-01-01
 
 ### Added

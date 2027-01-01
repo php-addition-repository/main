@@ -21,7 +21,7 @@ features:
     link: /comparison/why-equality
     linkText: Why equality by value?
   - title: par/types
-    details: Stop repeating null checks. Optional makes an absent value explicit and handles it in one place, with full PHPStan support.
+    details: Stop repeating null checks. Optional makes an absent value explicit, and Result also tells what went wrong, with full PHPStan support.
     link: /types/why-optional
     linkText: Why use Optional?
 ---

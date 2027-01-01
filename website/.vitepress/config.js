@@ -47,6 +47,8 @@ export default defineConfig({
           { text: 'Overview', link: '/types/' },
           { text: 'Why use Optional?', link: '/types/why-optional' },
           { text: 'Optional', link: '/types/optional' },
+          { text: 'Why use Result?', link: '/types/why-result' },
+          { text: 'Result', link: '/types/result' },
         ],
       },
     ],
