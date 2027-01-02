@@ -10,7 +10,7 @@ $finder = Finder::create()
     ->ignoreDotFiles(false)
     ->ignoreVCS(true)
     ->exclude(['.git', '.junie', 'build', 'coverage', 'var/cache', 'vendor', 'website/node_modules'])
-    ->append([__DIR__ . '/bin/prepare-release']);
+    ->append([__DIR__ . '/bin/pending-releases', __DIR__ . '/bin/prepare-release']);
 
 return (new Config())
     ->setRules([

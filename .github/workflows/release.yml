@@ -2,10 +2,10 @@ name: Release
 
 on:
   push:
-    # Add a line for every package in the Split workflow.
+    # Only for tags that are pushed by hand. The Split workflow publishes a merged release itself, and the tags that it
+    # creates do not start this workflow.
     tags:
-      - comparison/v*
-      - types/v*
+      - '*/v*'
 
 jobs:
   release:

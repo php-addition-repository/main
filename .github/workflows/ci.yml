@@ -63,12 +63,44 @@ jobs:
         working-directory: website
         run: npm ci && npm test && npm run build
 
+  releases:
+    name: Releases
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist
+
+      # Also fails when a release requires a version that is not published.
+      - name: Show what a merge publishes
+        env:
+          SPLIT_REMOTE_BASE: https://github.com/php-addition-repository
+        run: |
+          releases=$(bin/pending-releases)
+          jq --raw-output '
+            if length == 0 then "Merging publishes no packages."
+            else "Merging publishes, in this order:", "", (.[] | "- par/\(.package) \(.version)") end
+          ' <<< "$releases" | tee -a "$GITHUB_STEP_SUMMARY"
+
   # Required by the branch rules on main. Keep this name stable when the PHP matrix changes.
   ci-passed:
     name: CI passed
     if: always()
-    needs: [ composer, website ]
+    needs: [ composer, website, releases ]
     runs-on: ubuntu-latest
     steps:
       - name: Require every job to succeed
-        run: test "${{ needs.composer.result }}" = "success" && test "${{ needs.website.result }}" = "success"
+        run: |
+          test "${{ needs.composer.result }}" = "success"
+          test "${{ needs.website.result }}" = "success"
+          test "${{ needs.releases.result }}" = "success"
