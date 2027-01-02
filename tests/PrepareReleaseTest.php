@@ -120,7 +120,86 @@ final class PrepareReleaseTest extends TestCase
     {
         $this->requireComparisonInTypes('^0.1');
 
-        $this->assertRefused('widen the constraint', 'comparison', '0.2.0');
+        $this->assertRefused('adding "types <version>"', 'comparison', '0.2.0');
+    }
+
+    public function testItPreparesSeveralPackagesThatRequireEachOther(): void
+    {
+        $this->requireComparisonInTypes('^0.1');
+
+        [$status, $output] = $this->prepare('types', '0.2.0', 'comparison', '0.2.0');
+
+        self::assertSame(0, $status, $output);
+        self::assertStringContainsString('  Release types 0.2.0 and comparison 0.2.0', $output);
+        self::assertStringContainsString('"par/comparison":"^0.2"', $this->read('packages/types/composer.json'));
+        $changelog = $this->read('packages/types/CHANGELOG.md');
+        self::assertStringContainsString(
+            "- Something new.\n\n### Changed\n\n- Requires `par/comparison` 0.2.\n\n## [0.1.0]",
+            $changelog
+        );
+        self::assertStringContainsString('## [0.2.0] - ', $changelog);
+        self::assertStringContainsString('## [0.2.0] - ', $this->read('packages/comparison/CHANGELOG.md'));
+        self::assertSame("# Result {since=0.2.0}\n", $this->read('website/types/result.md'));
+        [$status, $output] = $this->execute(['composer', 'validate', '--no-check-publish', '--no-interaction']);
+        self::assertSame(0, $status, $output);
+    }
+
+    #[DataProvider('provideUnreleasedSections')]
+    public function testItAddsTheNewRequirementToTheChangelog(string $unreleased, string $expected): void
+    {
+        $this->requireComparisonInTypes('^0.1');
+        $this->write(
+            'packages/types/CHANGELOG.md',
+            str_replace("### Added\n\n- Something new.\n", $unreleased, self::CHANGELOG)
+        );
+
+        [$status, $output] = $this->prepare('comparison', '0.2.0', 'types', '0.2.0');
+
+        self::assertSame(0, $status, $output);
+        self::assertMatchesRegularExpression(
+            '/^## \[0\.2\.0\] - \S+\n\n' . preg_quote($expected, '/') . '\n## \[0\.1\.0\]/m',
+            $this->read('packages/types/CHANGELOG.md')
+        );
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function provideUnreleasedSections(): iterable
+    {
+        $line = "- Requires `par/comparison` 0.2.\n";
+
+        yield 'no other changes' => ['', "### Changed\n\n$line"];
+        yield 'other changed line' => [
+            "### Changed\n\n- One.\n\n### Fixed\n\n- Two.\n",
+            "### Changed\n\n- One.\n$line\n### Fixed\n\n- Two.\n",
+        ];
+        yield 'later heading' => ["### Fixed\n\n- Two.\n", "### Changed\n\n$line\n### Fixed\n\n- Two.\n"];
+    }
+
+    public function testItReportsPackagesThatMayBeForgotten(): void
+    {
+        [$status, $output] = $this->prepare('types', '0.2.0');
+
+        self::assertSame(0, $status, $output);
+        self::assertStringContainsString('par/comparison has unreleased changes', $output);
+    }
+
+    public function testItReportsAPublishedPackageThatDoesNotAllowTheVersion(): void
+    {
+        $this->requireComparisonInTypes('^0.1');
+        foreach ([['init', '--quiet'], ['add', 'packages'], ['commit', '--quiet', '-m', 'x'], ['tag', 'types/v0.1.0']] as $command) {
+            [$status, $output] = $this->execute(
+                ['git', '-c', 'user.name=Test', '-c', 'user.email=test@example.com', ...$command]
+            );
+            self::assertSame(0, $status, $output);
+        }
+        $this->requireComparisonInTypes('^0.2');
+
+        [$status, $output] = $this->prepare('comparison', '0.2.0');
+
+        self::assertSame(0, $status, $output);
+        self::assertStringContainsString('Release par/types as well', $output);
     }
 
     #[DataProvider('provideInvalidReleases')]
@@ -153,8 +232,16 @@ final class PrepareReleaseTest extends TestCase
     {
         $this->write(
             'packages/types/composer.json',
-            json_encode(['name' => 'par/types', 'require' => ['par/comparison' => $constraint]], JSON_THROW_ON_ERROR)
+            json_encode(['name' => 'par/types', 'require' => ['par/comparison' => $constraint]], JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES)
         );
+    }
+
+    public function testItRefusesAPackageThatIsListedTwice(): void
+    {
+        [$status, $output] = $this->prepare('comparison', '0.2.0', 'comparison', '0.3.0');
+
+        self::assertSame(1, $status);
+        self::assertStringContainsString('listed twice', $output);
     }
 
     private function assertRefused(string $message, string $package, string $version): void
@@ -177,9 +264,9 @@ final class PrepareReleaseTest extends TestCase
     /**
      * @return array{int, string}
      */
-    private function prepare(string $package, string $version): array
+    private function prepare(string ...$arguments): array
     {
-        return $this->execute([PHP_BINARY, dirname(__DIR__) . '/bin/prepare-release', $package, $version]);
+        return $this->execute([PHP_BINARY, dirname(__DIR__) . '/bin/prepare-release', ...array_values($arguments)]);
     }
 
     private function write(string $file, string $contents): void

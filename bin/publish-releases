@@ -1,0 +1,84 @@
+#!/usr/bin/env bash
+# Publishes the releases that bin/pending-releases lists, in that order. See docs/releasing.md.
+set -euo pipefail
+
+if [[ $# -ne 1 ]]; then
+    cat >&2 <<'USAGE'
+Usage: bin/publish-releases <json>
+
+Publishes every release in the output of bin/pending-releases. When one fails, releases that require it are skipped. All
+others continue. Published versions are never changed, so repeating this is safe.
+
+Required environment:
+  SPLIT_REMOTE_BASE  See bin/split
+  GH_TOKEN, GH_REPO  Let gh create the tag and the release in this repository
+USAGE
+    exit 2
+fi
+
+split=$(dirname "${BASH_SOURCE[0]}")/split
+summary=${GITHUB_STEP_SUMMARY:-/dev/null}
+unpublished=' '
+status=0
+
+report() {
+    echo "$1"
+    echo "- $1" >> "$summary"
+}
+
+# Prints the section of a version in a changelog.
+release_notes() {
+    awk -v heading="## [$1] - " '
+        index($0, heading) == 1 { found = 1; next }
+        found && (/^## / || /^\[/) { exit }
+        found { print }
+    '
+}
+
+publish() {
+    local package=$1 version=$2 commit=$3 tag="$1/v$2"
+
+    # Only in this clone. The tag appears on GitHub after the package is published.
+    if ! git rev-parse --quiet --verify "refs/tags/$tag" > /dev/null; then
+        git tag "$tag" "$commit" || return 1
+    fi
+    "$split" release "$package" "$tag"
+}
+
+announce() {
+    local package=$1 version=$2 commit=$3 tag="$1/v$2" notes
+    gh release view "$tag" > /dev/null 2>&1 && return
+    notes=$(git show "$commit:packages/$package/CHANGELOG.md" | release_notes "$version") || return 1
+
+    local options=(--target "$commit" --title "par/$package $version" --notes "$notes")
+    [[ $version != *-* ]] || options+=(--prerelease)
+    gh release create "$tag" "${options[@]}"
+}
+
+releases=$(jq --raw-output '.[] | [.package, .version, .commit, (.requires | join(" "))] | join("|")' <<< "$1")
+while IFS='|' read -r package version commit requires; do
+    [[ -n $package ]] || continue
+
+    blocker=
+    for dependency in $requires; do
+        [[ $unpublished != *" $dependency "* ]] || blocker=$dependency
+    done
+
+    if [[ -n $blocker ]]; then
+        report "Skipped $package $version, because $blocker was not published"
+    elif ! publish "$package" "$version" "$commit" < /dev/null; then
+        report "Failed to publish $package $version"
+    else
+        if announce "$package" "$version" "$commit" < /dev/null; then
+            report "Published $package $version"
+        else
+            report "Published $package $version, but could not create its tag and release in this repository"
+            status=1
+        fi
+        continue
+    fi
+    unpublished+="$package "
+    status=1
+done <<< "$releases"
+
+exit "$status"

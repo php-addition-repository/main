@@ -1,0 +1,152 @@
+#!/usr/bin/env php
+<?php
+
+// Lists the versions in the changelogs that are not published yet, as JSON in the order to publish them.
+// Changes nothing. See docs/releasing.md.
+
+declare(strict_types=1);
+
+use Composer\Semver\Semver;
+
+const VERSION_PATTERN = '/^(0|[1-9]\d*)(\.(0|[1-9]\d*)){2}(-(alpha|beta|rc)\.[1-9]\d*)?$/D';
+
+function stop(string $message): never
+{
+    fwrite(STDERR, "pending-releases: $message\n");
+    exit(1);
+}
+
+/**
+ * Returns the output of a git command, or null when it fails.
+ */
+function git(string ...$arguments): ?string
+{
+    $process = proc_open(['git', ...array_values($arguments)], [1 => ['pipe', 'w'], 2 => ['file', '/dev/null', 'w']], $pipes);
+    if ($process === false) {
+        stop('cannot run git');
+    }
+    $output = (string) stream_get_contents($pipes[1]);
+
+    return proc_close($process) === 0 ? trim($output) : null;
+}
+
+/**
+ * Returns the versions that are published in the split repository of a package.
+ *
+ * @return list<string>
+ */
+function publishedVersions(string $package): array
+{
+    $remote = getenv('SPLIT_REMOTE_BASE') . "/$package.git";
+    $tags = git('ls-remote', '--tags', '--refs', $remote) ?? stop("cannot read $remote");
+    preg_match_all('~refs/tags/v(.+)$~m', $tags, $matches);
+
+    return $matches[1];
+}
+
+/**
+ * Returns the newest version in a changelog, or null when nothing was released yet.
+ */
+function newestVersion(?string $changelog): ?string
+{
+    return preg_match('/^## \[(?!Unreleased\])([^\]]+)\] - /m', $changelog ?? '', $matches) === 1 ? $matches[1] : null;
+}
+
+/**
+ * Returns the commit on the main line that added a version to the changelog. Later commits can contain changes that do
+ * not belong to the version.
+ */
+function releaseCommit(string $package, string $version): string
+{
+    $file = "packages/$package/CHANGELOG.md";
+    $commit = null;
+    foreach (explode("\n", (string) git('log', '--first-parent', '--format=%H', 'HEAD', '--', $file)) as $candidate) {
+        if (!str_contains("\n" . git('show', "$candidate:$file"), "\n## [$version] - ")) {
+            break;
+        }
+        $commit = $candidate;
+    }
+
+    return $commit ?? stop("cannot find the commit that added $version to $file");
+}
+
+$autoload = dirname(__DIR__) . '/vendor/autoload.php';
+if (!is_file($autoload)) {
+    stop('run composer install first');
+}
+require $autoload;
+
+if ((string) getenv('SPLIT_REMOTE_BASE') === '') {
+    stop('SPLIT_REMOTE_BASE is not set, such as to https://github.com/php-addition-repository');
+}
+if (git('rev-parse', '--is-shallow-repository') !== 'false') {
+    stop('this needs a clone with the complete history and all tags');
+}
+
+// Only packages with a split repository can be released.
+$settings = git('show', 'HEAD:.github/repository-settings.json') ?? stop('cannot read .github/repository-settings.json');
+$packages = array_map(strval(...), array_keys(json_decode($settings, true, flags: JSON_THROW_ON_ERROR)['repositories']));
+
+$available = [];
+$pending = [];
+foreach ($packages as $package) {
+    $available[$package] = publishedVersions($package);
+    $version = newestVersion(git('show', "HEAD:packages/$package/CHANGELOG.md"));
+    if ($version === null) {
+        continue;
+    }
+    if (preg_match(VERSION_PATTERN, $version) !== 1) {
+        stop("$version in the changelog of $package is not a version such as 1.2.3 or 1.2.3-beta.1");
+    }
+    $tagged = git('rev-parse', '--quiet', '--verify', "refs/tags/$package/v$version^{commit}");
+    if ($tagged !== null && in_array($version, $available[$package], true)) {
+        continue;
+    }
+
+    $commit = $tagged ?? releaseCommit($package, $version);
+    $composer = git('show', "$commit:packages/$package/composer.json") ?? stop("$package has no composer.json");
+    $requires = [];
+    foreach (json_decode($composer, true, flags: JSON_THROW_ON_ERROR)['require'] ?? [] as $name => $constraint) {
+        if (str_starts_with($name, 'par/')) {
+            $requires[substr($name, 4)] = $constraint;
+        }
+    }
+    $pending[$package] = ['version' => $version, 'commit' => $commit, 'requires' => $requires];
+}
+
+foreach ($pending as $package => $release) {
+    foreach ($release['requires'] as $dependency => $constraint) {
+        $versions = $available[$dependency] ?? [];
+        if (isset($pending[$dependency])) {
+            $versions[] = $pending[$dependency]['version'];
+        }
+        if (Semver::satisfiedBy($versions, $constraint) === []) {
+            stop(
+                "$package $release[version] requires par/$dependency $constraint, but no such version is published or about "
+                . "to be. Release $dependency in the same pull request"
+            );
+        }
+    }
+}
+
+$ordered = [];
+while ($pending !== []) {
+    $ready = array_filter(
+        $pending,
+        static fn (array $release): bool => array_intersect_key($release['requires'], $pending) === []
+    );
+    if ($ready === []) {
+        stop('these packages require each other: ' . implode(', ', array_keys($pending)));
+    }
+    foreach ($ready as $package => $release) {
+        $ordered[] = [
+            'package' => $package,
+            'version' => $release['version'],
+            'commit' => $release['commit'],
+            'requires' => array_keys($release['requires']),
+        ];
+        unset($pending[$package]);
+    }
+}
+
+echo json_encode($ordered, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES), "\n";

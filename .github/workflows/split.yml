@@ -10,7 +10,7 @@ on:
         type: choice
         options: [ check, update, release, migrate, rollback ]
         default: check
-      # Also add a new package to the matrix below and to the tags of the Release workflow.
+      # Also add a new package to the matrix below.
       package:
         description: Package to do it for
         type: choice
@@ -94,3 +94,80 @@ jobs:
             *) set -- ;;
           esac
           bin/split "$OPERATION" "$PACKAGE" "$@"
+
+  plan:
+    name: Find unpublished releases
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    # Runs code from Composer packages, so this job has no write access and cannot sign in to the GitHub App.
+    permissions:
+      contents: read
+    outputs:
+      releases: ${{ steps.plan.outputs.releases }}
+      packages: ${{ steps.plan.outputs.packages }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist
+
+      - name: Compare the changelogs with the published versions
+        id: plan
+        env:
+          SPLIT_REMOTE_BASE: https://github.com/php-addition-repository
+        run: |
+          releases=$(bin/pending-releases)
+          echo "releases=$releases" | tee -a "$GITHUB_OUTPUT"
+          echo "packages=$(jq --raw-output 'map(.package) | join(",")' <<< "$releases")" >> "$GITHUB_OUTPUT"
+
+  release:
+    name: Publish releases
+    needs: [ split, plan ]
+    # Also runs when the split of a package failed, because that must not stop the release of another package.
+    if: >-
+      !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.packages != ''
+      && vars.SPLIT_APP_CLIENT_ID != ''
+    runs-on: ubuntu-latest
+    permissions:
+      # Creates the tags and releases in this repository.
+      contents: write
+      # Signs in to the GitHub App, as above.
+      id-token: write
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Get access to the split repositories
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.SPLIT_APP_CLIENT_ID }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ needs.plan.outputs.packages }}
+          permission-contents: write
+
+      - name: Publish in the order of the dependencies
+        env:
+          RELEASES: ${{ needs.plan.outputs.releases }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
+          SPLIT_REMOTE_BASE: https://github.com/php-addition-repository
+          # Lets git read the token from the environment instead of storing it.
+          GIT_CONFIG_COUNT: 1
+          GIT_CONFIG_KEY_0: credential.https://github.com.helper
+          GIT_CONFIG_VALUE_0: '!f() { echo username=x-access-token; echo "password=$GITHUB_TOKEN"; }; f'
+        run: bin/publish-releases "$RELEASES"

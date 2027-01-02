@@ -9,6 +9,7 @@
     "php": "^8.3"
   },
   "require-dev": {
+    "composer/semver": "^3.4",
     "friendsofphp/php-cs-fixer": "^3.0",
     "par/comparison": "^0.2",
     "par/types": "^0.3",

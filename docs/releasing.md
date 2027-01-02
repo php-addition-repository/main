@@ -1,8 +1,9 @@
 # Releasing packages
 
-Each package has its own versions. Pushing the tag `<package>/v<version>` to this repository, such as
-`comparison/v0.1.0`, publishes `v0.1.0` in the [split repository](splitting.md) of that package. Other packages are not
-affected.
+Each package has its own versions, and one pull request can release several packages. **Merging it publishes them**: the
+[Split workflow](https://github.com/php-addition-repository/main/actions/workflows/split.yml) publishes the newest version
+in each changelog when that is not published yet. It publishes `v0.1.0` in the [split repository](splitting.md) of the
+package, and creates the tag and GitHub release `<package>/v0.1.0` in this repository. Other packages are not affected.
 
 **A release cannot be undone.** Composer locks and caches published versions, so never move or delete a published tag.
 Fix a mistake with a new version.
@@ -12,63 +13,76 @@ Fix a mistake with a new version.
 - The package is split automatically, and `check` in the
   [Split workflow](https://github.com/php-addition-repository/main/actions/workflows/split.yml) reports
   `Write access: yes`. See [Splitting packages](splitting.md#prerequisites). Releases need no other credentials.
-- You can push tags to `php-addition-repository/main`.
-- Every `par/*` package that this package requires is already released in a version that satisfies its constraint. For
-  example, release `par/comparison` before a version of `par/types` that needs it. The workflow does not check this.
 - `composer require` finds the package only after it is registered on [Packagist](https://packagist.org) with the URL of
   the split repository. Until then, consumers must add that repository to their `composer.json` as a `vcs` repository.
 
 ## Releasing a version
 
-1. Choose the version according to [Semantic Versioning](https://semver.org). Before `1.0.0`, raise the minor version for
-   incompatible changes. Prereleases look like `1.0.0-alpha.1`, `1.0.0-beta.1` or `1.0.0-rc.1`.
-2. Prepare the release, and open a pull request with the result:
+1. Choose the versions according to [Semantic Versioning](https://semver.org). Before `1.0.0`, raise the minor version for
+   incompatible changes.
+2. Run `composer install`, fetch the tags with `git fetch --tags`, and prepare every package that you want to release, in
+   any order:
 
    ```shell
-   bin/prepare-release comparison 0.2.0
+   bin/prepare-release comparison 0.3.0 types 0.4.0
    ```
 
-   This updates:
-   - the changelog of the package: `Unreleased` becomes the version with the date of today, below a new empty
-     `Unreleased` section, and the links at the bottom are updated;
-   - the [labels on the website](website.md#versions): `{since=unreleased}` becomes `{since=0.2.0}`;
-   - the version and constraint of the package in the root `composer.json`, and `composer.lock`.
+   For each package, this updates:
+   - the changelog: `Unreleased` becomes the version with the date of today, below a new empty `Unreleased` section, and
+     the links at the bottom are updated;
+   - the [labels on the website](website.md#versions): `{since=unreleased}` becomes `{since=0.3.0}`;
+   - the version and constraint in the root `composer.json`, and `composer.lock`;
+   - its constraints for the other packages in the release, when they do not allow the new versions yet. The changelog then
+     mentions the new requirement.
 
-   It changes nothing when Composer cannot install the new version. That happens when another package does not allow it
-   yet, for example when `par/types` requires `par/comparison` `^0.1` and you release `0.2.0`. First change that
-   constraint, such as to `^0.1 || ^0.2`, and mention it in the changelog of that package.
+   It changes nothing when a package that you did not list does not allow a new version. Release that package as well, or
+   first widen its constraint. Also read the notes that it prints about other packages that may need a release.
+3. Open a pull request with the title that the script prints, such as `Release comparison 0.3.0 and types 0.4.0`, and list
+   the versions at the top of the description. The summary of the CI job `Releases` shows what a merge publishes. The job
+   fails when a package requires a version that is not published and not in the pull request.
+4. Merge the pull request after CI passes. Nothing else is needed: packages are published after the packages that they
+   require.
+5. Check that the run of the Split workflow for the merge succeeded. The summary of its job `Publish releases` lists the
+   result for each package.
 
-   Prepare a prerelease by hand. Keep the labels on the website `unreleased` until the final version.
-3. Merge the pull request after CI passes, and tag the merge commit:
+Prepare a prerelease by hand, with a changelog section such as `## [1.0.0-beta.1] - 2027-01-31`. Prereleases end in
+`-alpha.N`, `-beta.N` or `-rc.N`. Keep the labels on the website `unreleased` until the final version.
 
-   ```shell
-   git fetch origin main
-   git log -1 origin/main # must be the merge commit of the pull request
-   git tag comparison/v0.1.0 origin/main
-   git push origin comparison/v0.1.0
-   ```
+## When publishing fails
 
-4. Wait for the [Release workflow](https://github.com/php-addition-repository/main/actions/workflows/release.yml). It
-   starts `release` in the Split workflow and fails when that fails.
-5. Check that the version is listed under the tags of the split repository.
+When one package fails, the packages in the same release that require it are skipped. All others are published. Nothing is
+published for a package when:
 
-## When a release is refused
+- its split repository already has that version with other contents. Existing tags are never replaced;
+- its split repository has commits that are not in the split;
+- the Split app has no write access.
 
-The release stops without changing the split repository when:
+Solve the cause, then choose "Re-run failed jobs" in the failed run. The next merge to `main` also tries again. Both
+publish the commit that added the version to the changelog, not later changes, and skip what is already published.
 
-- the tag is not `<package>/v<major>.<minor>.<patch>`, optionally with `-alpha.N`, `-beta.N` or `-rc.N`;
-- the tagged commit is not on `main`;
-- the changelog has no section for the version at the tagged commit;
-- the split repository already has that version with other contents. Existing tags are never replaced;
-- the split repository has commits that are not in the split.
+To cancel a version that is not published, revert the pull request. To publish another commit for it, push the tag by hand:
 
-If the version is not in the split repository, nothing was published. After a temporary failure, run `release` in the
-Split workflow with the same package and tag. When the tagged commit itself is wrong, delete the tag here with
-`git push --delete origin <tag>` and `git tag --delete <tag>`, fix the problem, and tag again.
+```shell
+git tag comparison/v0.3.0 <commit>
+git push origin comparison/v0.3.0
+```
 
-Releasing a version that is already published from the same contents changes nothing, so repeating a release is safe.
+The commit must be on `main` and have the changelog section. The
+[Release workflow](https://github.com/php-addition-repository/main/actions/workflows/release.yml) then starts `release` in
+the Split workflow for that tag. This does not check the order of the packages. It is also the way to publish a version
+that is no longer the newest in its changelog.
+
+If a package is published but its tag or GitHub release in this repository could not be created, the run also fails. Run it
+again, or create the tag by hand as above.
 
 ## Local testing
 
 `tests/SplitTest.php` releases to temporary repositories on disk and installs the result in a separate Composer project.
-It never contacts a live repository. See [Splitting packages](splitting.md#local-testing).
+`tests/PublishReleasesTest.php` publishes several packages to such repositories. They never contact a live repository. See
+[Splitting packages](splitting.md#local-testing).
+
+To see what is not published yet, without changing anything:
+
+```shell
+SPLIT_REMOTE_BASE=https://github.com/php-addition-repository bin/pending-releases
+```
