@@ -22,21 +22,23 @@ Fix a mistake with a new version.
 
 1. Choose the version according to [Semantic Versioning](https://semver.org). Before `1.0.0`, raise the minor version for
    incompatible changes. Prereleases look like `1.0.0-alpha.1`, `1.0.0-beta.1` or `1.0.0-rc.1`.
-2. In a pull request, prepare `packages/<package>/CHANGELOG.md`:
-   - rename `Unreleased` to the version and date, such as `## [0.1.0] - 2027-01-31`, and add a new empty `Unreleased`
-     section above it;
-   - update the links at the bottom, so that the version points to its tag and `Unreleased` compares that tag with `main`:
+2. Prepare the release, and open a pull request with the result:
 
-     ```markdown
-     [Unreleased]: https://github.com/php-addition-repository/main/compare/comparison/v0.1.0...main
-     [0.1.0]: https://github.com/php-addition-repository/main/tree/comparison/v0.1.0/packages/comparison
-     ```
+   ```shell
+   bin/prepare-release comparison 0.2.0
+   ```
 
-   The website then labels the features of this version as released. CI fails when its pages expected
-   [another version](website.md#versions).
+   This updates:
+   - the changelog of the package: `Unreleased` becomes the version with the date of today, below a new empty
+     `Unreleased` section, and the links at the bottom are updated;
+   - the [labels on the website](website.md#versions): `{since=unreleased}` becomes `{since=0.2.0}`;
+   - the version and constraint of the package in the root `composer.json`, and `composer.lock`.
 
-   When the workspace still uses another version of the package, also update it under `repositories` in the root
-   `composer.json`, together with the constraints that require it.
+   It changes nothing when Composer cannot install the new version. That happens when another package does not allow it
+   yet, for example when `par/types` requires `par/comparison` `^0.1` and you release `0.2.0`. First change that
+   constraint, such as to `^0.1 || ^0.2`, and mention it in the changelog of that package.
+
+   Prepare a prerelease by hand. Keep the labels on the website `unreleased` until the final version.
 3. Merge the pull request after CI passes, and tag the merge commit:
 
    ```shell
