@@ -12,8 +12,8 @@ contains the history of only that directory. Do not commit to it directly: such 
 
 The [Split workflow](https://github.com/php-addition-repository/main/actions/workflows/split.yml) runs `bin/split update`
 after every push to `main`. It only fast-forwards `main` in the split repository. When that branch has commits that are
-not in the split, the workflow fails and changes nothing. Updates never touch tags; see [Releasing packages](releasing.md)
-for those.
+not in the split, the workflow fails and changes nothing. Updates never touch tags. After the updates, the workflow
+publishes new versions; see [Releasing packages](releasing.md).
 
 Packages are updated independently, so a failure for one does not stop the others. The workflow can also be started by
 hand for one package, with one of these operations:
@@ -81,8 +81,7 @@ A package can be split when its directory has a `composer.json`, `LICENSE`, `REA
    the Split app and the [settings app](repository-settings.md#prerequisites).
 3. In one pull request, add the package to:
    - the `package` options and the matrix in `.github/workflows/split.yml`;
-   - the tags in `.github/workflows/release.yml`;
-   - `.github/repository-settings.json`;
+   - `.github/repository-settings.json`, which also makes its releases automatic;
    - the table at the top of this page.
 4. Merge it only after steps 1 and 2. Otherwise the split of this package fails, and the settings workflow fails for
    every repository. After the merge, both workflows publish the package and apply the settings.

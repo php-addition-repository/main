@@ -5,6 +5,8 @@
 
 declare(strict_types=1);
 
+use Composer\Semver\Semver;
+
 const REPOSITORY = 'https://github.com/php-addition-repository/main';
 
 function fail(string $message): never
@@ -30,69 +32,209 @@ function replaceOne(string $pattern, string $replacement, string $contents, stri
     return $result === null || $count !== 1 ? fail("expected $description once, but found it $count times") : $result;
 }
 
-$arguments = $_SERVER['argv'] ?? [];
-if (count($arguments) !== 3) {
-    fwrite(STDERR, "Usage: bin/prepare-release <package> <version>\n");
+/**
+ * Returns the par/* packages that a package requires, with their constraints.
+ *
+ * @return array<string, string>
+ */
+function requirements(string $composer): array
+{
+    $requirements = [];
+    foreach (json_decode($composer, true, flags: JSON_THROW_ON_ERROR)['require'] ?? [] as $name => $constraint) {
+        if (str_starts_with($name, 'par/')) {
+            $requirements[substr($name, 4)] = $constraint;
+        }
+    }
+
+    return $requirements;
+}
+
+/**
+ * Returns the text below the Unreleased heading.
+ */
+function unreleased(string $file, string $changelog): string
+{
+    return preg_match('/^## \[Unreleased\]$(.*?)(?=^## |^\[|\z)/ms', $changelog, $matches) === 1
+        ? $matches[1]
+        : fail("$file has no Unreleased section");
+}
+
+function hasChanges(string $unreleased): bool
+{
+    return preg_match('/^- /m', $unreleased) === 1;
+}
+
+/**
+ * Adds a line below "Changed" in the Unreleased section. Creates that heading in the order of Keep a Changelog.
+ */
+function addChange(string $file, string $changelog, string $line): string
+{
+    $section = unreleased($file, $changelog);
+    $text = rtrim($section);
+    if (preg_match('/^### Changed$.*?(?=^### |\z)/ms', $text, $changed, PREG_OFFSET_CAPTURE) === 1) {
+        $position = $changed[0][1] + strlen(rtrim($changed[0][0]));
+        $text = substr($text, 0, $position) . "\n$line" . substr($text, $position);
+    } elseif (preg_match('/^### (Deprecated|Removed|Fixed|Security)$/m', $text, $later, PREG_OFFSET_CAPTURE) === 1) {
+        $text = substr_replace($text, "### Changed\n\n$line\n\n", $later[0][1], 0);
+    } else {
+        $text .= "\n\n### Changed\n\n$line";
+    }
+    $start = (int) strpos($changelog, "## [Unreleased]\n") + strlen('## [Unreleased]');
+
+    return substr($changelog, 0, $start) . $text . "\n\n" . substr($changelog, $start + strlen($section));
+}
+
+/**
+ * Returns composer.json of a package in its latest release, or null when that is not available locally.
+ */
+function releasedComposer(string $package, string $changelog): ?string
+{
+    if (preg_match('/^## \[(\d[^\]]*)\] - /m', $changelog, $matches) !== 1) {
+        return null;
+    }
+    exec(
+        'git show ' . escapeshellarg("$package/v$matches[1]:packages/$package/composer.json") . ' 2>/dev/null',
+        $lines,
+        $exitCode
+    );
+
+    return $exitCode === 0 ? implode("\n", $lines) : null;
+}
+
+$arguments = array_slice($_SERVER['argv'] ?? [], 1);
+if ($arguments === [] || count($arguments) % 2 !== 0) {
+    fwrite(STDERR, "Usage: bin/prepare-release <package> <version> [<package> <version>]...\n");
     exit(2);
 }
-[, $package, $version] = $arguments;
 
-if (preg_match('/^[a-z][a-z0-9-]*$/D', $package) !== 1 || !is_file("packages/$package/composer.json")) {
-    fail("unknown package: $package");
+$autoload = dirname(__DIR__) . '/vendor/autoload.php';
+if (!is_file($autoload)) {
+    fail('run composer install first');
 }
-if (preg_match('/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/D', $version, $numbers) !== 1) {
-    fail("$version is not a version such as 1.2.3; prepare a prerelease by hand");
+require $autoload;
+
+/** @var array<string, string> $versions */
+$versions = [];
+foreach (array_chunk($arguments, 2) as [$package, $version]) {
+    if (preg_match('/^[a-z][a-z0-9-]*$/D', $package) !== 1 || !is_file("packages/$package/composer.json")) {
+        fail("unknown package: $package");
+    }
+    if (preg_match('/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/D', $version) !== 1) {
+        fail("$version is not a version such as 1.2.3; prepare a prerelease by hand");
+    }
+    if (isset($versions[$package])) {
+        fail("$package is listed twice");
+    }
+
+    $changelogFile = "packages/$package/CHANGELOG.md";
+    preg_match_all('/^## \[(\d+\.\d+\.\d+)[^\]]*\] - /m', read($changelogFile), $released);
+    foreach ($released[1] as $other) {
+        if (version_compare($version, $other, '<=')) {
+            fail("$version is not newer than $other, which is already in $changelogFile");
+        }
+    }
+    $versions[$package] = $version;
 }
 
-$changelogFile = "packages/$package/CHANGELOG.md";
-$changelog = read($changelogFile);
+/** @var array<string, string> $files New contents by file name. */
+$files = ['composer.json' => read('composer.json')];
+$changelogs = [];
+$requirements = [];
+foreach (glob('packages/*/composer.json') ?: [] as $file) {
+    $package = basename(dirname($file));
+    $changelogs[$package] = read("packages/$package/CHANGELOG.md");
+    $requirements[$package] = requirements(read($file));
+}
 
-if (preg_match('/^## \[Unreleased\]$(.*?)(?=^## |^\[|\z)/ms', $changelog, $unreleased) !== 1) {
-    fail("$changelogFile has no Unreleased section");
-}
-if (preg_match('/^- /m', $unreleased[1]) !== 1) {
-    fail("$changelogFile has no unreleased changes");
-}
-preg_match_all('/^## \[(\d+\.\d+\.\d+)[^\]]*\] - /m', $changelog, $released);
-foreach ($released[1] as $other) {
-    if (version_compare($version, $other, '<=')) {
-        fail("$version is not newer than $other, which is already in $changelogFile");
+// Let the packages of this release accept each other, and find packages that should be released as well.
+$notes = [];
+foreach ($requirements as $package => $required) {
+    foreach ($required as $dependency => $constraint) {
+        $version = $versions[$dependency] ?? null;
+        if ($version === null) {
+            if (isset($versions[$package], $changelogs[$dependency])
+                && hasChanges(unreleased("packages/$dependency/CHANGELOG.md", $changelogs[$dependency]))) {
+                $notes[] = "par/$dependency has unreleased changes. Release it as well if par/$package needs them.";
+            }
+            continue;
+        }
+        if (Semver::satisfies($version, $constraint)) {
+            if (isset($versions[$package])) {
+                $notes[] = "par/$package keeps requiring par/$dependency $constraint. Raise that by hand if it needs "
+                    . "something new from $version.";
+                continue;
+            }
+            $released = releasedComposer($package, $changelogs[$package]);
+            $old = $released === null ? null : requirements($released)[$dependency] ?? null;
+            if ($old !== null && !Semver::satisfies($version, $old)) {
+                $notes[] = "The latest release of par/$package requires par/$dependency $old, so it cannot be installed "
+                    . "together with $version. Release par/$package as well.";
+            }
+            continue;
+        }
+        if (!isset($versions[$package])) {
+            fail(
+                "par/$package requires par/$dependency $constraint, which does not allow $version. Release it as well, by "
+                . "adding \"$package <version>\", or first widen the constraint in packages/$package/composer.json"
+            );
+        }
+        $minor = implode('.', array_slice(explode('.', $version), 0, 2));
+        $file = "packages/$package/composer.json";
+        $files[$file] = replaceOne(
+            "~(\"par/$dependency\"\\s*:\\s*\")[^\"]+\"~",
+            "\${1}^$minor\"",
+            $files[$file] ?? read($file),
+            "the constraint of par/$dependency in $file"
+        );
+        $changelogs[$package] = addChange(
+            "packages/$package/CHANGELOG.md",
+            $changelogs[$package],
+            "- Requires `par/$dependency` $minor."
+        );
     }
 }
 
 $date = date('Y-m-d');
-$changelog = replaceOne(
-    '/^## \[Unreleased\]$/m',
-    "## [Unreleased]\n\n## [$version] - $date",
-    $changelog,
-    "the Unreleased section in $changelogFile"
-);
-$files[$changelogFile] = replaceOne(
-    '/^\[Unreleased\]: .*$/m',
-    sprintf("[Unreleased]: %s/compare/%s/v%s...main\n", REPOSITORY, $package, $version)
-        . sprintf('[%1$s]: %2$s/tree/%3$s/v%1$s/packages/%3$s', $version, REPOSITORY, $package),
-    $changelog,
-    "the Unreleased link in $changelogFile"
-);
+foreach ($versions as $package => $version) {
+    $changelogFile = "packages/$package/CHANGELOG.md";
+    $changelog = $changelogs[$package];
+    if (!hasChanges(unreleased($changelogFile, $changelog))) {
+        fail("$changelogFile has no unreleased changes");
+    }
 
-$composer = replaceOne(
-    "~(\"par/$package\": \")\\d+\\.\\d+\\.\\d+\"~",
-    "\${1}$version\"",
-    read('composer.json'),
-    "the version of par/$package in composer.json"
-);
-$files['composer.json'] = replaceOne(
-    "~(\"par/$package\": \")\\^[^\"]+\"~",
-    "\${1}^$numbers[1].$numbers[2]\"",
-    $composer,
-    "the constraint of par/$package in composer.json"
-);
+    $changelog = replaceOne(
+        '/^## \[Unreleased\]$/m',
+        "## [Unreleased]\n\n## [$version] - $date",
+        $changelog,
+        "the Unreleased section in $changelogFile"
+    );
+    $files[$changelogFile] = replaceOne(
+        '/^\[Unreleased\]: .*$/m',
+        sprintf("[Unreleased]: %s/compare/%s/v%s...main\n", REPOSITORY, $package, $version)
+            . sprintf('[%1$s]: %2$s/tree/%3$s/v%1$s/packages/%3$s', $version, REPOSITORY, $package),
+        $changelog,
+        "the Unreleased link in $changelogFile"
+    );
 
-foreach (glob("website/$package/*.md") ?: [] as $page) {
-    $contents = read($page);
-    $labelled = str_replace('{since=unreleased}', "{since=$version}", $contents);
-    if ($labelled !== $contents) {
-        $files[$page] = $labelled;
+    $files['composer.json'] = replaceOne(
+        "~(\"par/$package\": \")\\d+\\.\\d+\\.\\d+\"~",
+        "\${1}$version\"",
+        $files['composer.json'],
+        "the version of par/$package in composer.json"
+    );
+    $files['composer.json'] = replaceOne(
+        "~(\"par/$package\": \")\\^[^\"]+\"~",
+        sprintf('${1}^%s"', implode('.', array_slice(explode('.', $version), 0, 2))),
+        $files['composer.json'],
+        "the constraint of par/$package in composer.json"
+    );
+
+    foreach (glob("website/$package/*.md") ?: [] as $page) {
+        $contents = read($page);
+        $labelled = str_replace('{since=unreleased}', "{since=$version}", $contents);
+        if ($labelled !== $contents) {
+            $files[$page] = $labelled;
+        }
     }
 }
 
@@ -107,13 +249,18 @@ if ($exitCode !== 0) {
     foreach ($originals as $file => $contents) {
         file_put_contents($file, $contents);
     }
-    fail(
-        "Composer cannot install par/$package $version, so nothing was changed. When another package does not allow this "
-        . 'version yet, first widen the constraint in its composer.json'
-    );
+    fail('Composer cannot install these versions, so nothing was changed');
 }
 
-echo "\nPrepared par/$package $version:\n";
+echo "\nChanged files:\n";
 foreach ([...array_keys($files), 'composer.lock'] as $file) {
     echo "  $file\n";
 }
+foreach ($notes as $note) {
+    echo "\nNote: $note\n";
+}
+
+$names = array_map(static fn (string $package): string => "$package $versions[$package]", array_keys($versions));
+$last = array_pop($names);
+echo "\nTitle for the pull request, which publishes these versions when it is merged:\n";
+echo '  Release ' . ($names === [] ? '' : implode(', ', $names) . ' and ') . "$last\n";
