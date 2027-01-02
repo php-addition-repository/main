@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.2.0] - 2027-01-02
+
 ### Added
 
 - `SortedSet` and `SortedMap` contracts, with mutable and immutable versions, for sets and maps that stay in the order of a
@@ -39,5 +41,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   `OutOfBoundsException`.
 - `DuplicateKeyException`, which extends PHP's `InvalidArgumentException`.
 
-[Unreleased]: https://github.com/php-addition-repository/main/compare/collections/v0.1.0...main
+[Unreleased]: https://github.com/php-addition-repository/main/compare/collections/v0.2.0...main
+[0.2.0]: https://github.com/php-addition-repository/main/tree/collections/v0.2.0/packages/collections
 [0.1.0]: https://github.com/php-addition-repository/main/tree/collections/v0.1.0/packages/collections

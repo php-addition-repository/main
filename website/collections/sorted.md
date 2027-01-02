@@ -1,9 +1,9 @@
-# Sorted sets and maps {since=unreleased}
+# Sorted sets and maps {since=0.2.0}
 
 A sorted collection keeps its elements in order while you change it. `ArraySortedSet` sorts its elements, and
 `ArraySortedMap` sorts its keys. Both have an [immutable version](./mutability).
 
-## When to use one {since=unreleased}
+## When to use one {since=0.2.0}
 
 Use a sorted collection when you keep adding elements and the order must stay right, or when you look for the nearest
 element or a range:
@@ -22,7 +22,7 @@ In other cases another collection fits better:
 
 The same applies to `ArraySortedMap` and [`HashMap`](./maps).
 
-## Creating one {since=unreleased}
+## Creating one {since=0.2.0}
 
 <<< @/examples/collections/sorted.php#create
 
@@ -38,7 +38,7 @@ A map has the same methods. Its `of()` takes keys and values in turn, and `ofEnt
 Elements that the comparator cannot compare, such as `1` and `'a'` in the natural order, throw an
 `IncomparableException` when you add them. When you look for such an element, it is not found.
 
-## Order and equality {since=unreleased}
+## Order and equality {since=0.2.0}
 
 The comparator only sorts. [`Values::equals()`](/comparison/values) decides whether two elements are the same, so
 elements with the same position can both be in the set. They keep the order in which they were added:
@@ -54,7 +54,7 @@ not need to be [`Hashable`](/comparison/hashing).
 When a change to an object changes its position, the collection does not find the object anymore.
 :::
 
-## Nearest elements {since=unreleased}
+## Nearest elements {since=0.2.0}
 
 <<< @/examples/collections/sorted.php#nearest
 
@@ -70,7 +70,7 @@ They return an [`Optional`](/types/optional), which is empty when there is no su
 `getFirst()` and `getLast()` return the element itself, and throw an `EmptyCollectionException` when the set is empty. On
 a map they are `getFirstEntry()` and `getLastEntry()`.
 
-## Ranges {since=unreleased}
+## Ranges {since=0.2.0}
 
 <<< @/examples/collections/sorted.php#ranges
 
@@ -83,14 +83,14 @@ a map they are `getFirstEntry()` and `getLastEntry()`.
 
 Each one is a separate copy. In Java, a change to a range also changes the original, but not here.
 
-## Sorted maps {since=unreleased}
+## Sorted maps {since=0.2.0}
 
 <<< @/examples/collections/sorted.php#map
 
 `ArraySortedMap` has all methods of a [`HashMap`](./maps). `keySet()`, `values()` and `entries()` are in the order of the
 keys, and `keySet()` is a sorted set.
 
-## Changing one {since=unreleased}
+## Changing one {since=0.2.0}
 
 `ArraySortedSet` has the methods of a [`HashSet`](./sets#changing-a-hashset), and `ArraySortedMap` those of a
 [`HashMap`](./maps#changing-a-hashmap). They can also remove from both ends, with `removeFirst()` and `removeLast()`, or
@@ -101,7 +101,7 @@ The immutable versions return a changed copy with the same comparator:
 
 <<< @/examples/collections/sorted.php#immutable
 
-## Equality {since=unreleased}
+## Equality {since=0.2.0}
 
 The order does not count, so a sorted set can be equal to any other set:
 
@@ -111,7 +111,7 @@ The order follows from the elements and the comparator. It tells nothing about t
 already. In a [list](./sequences) you choose the order yourself, so there it does count. Java does the same with its
 `TreeSet` and `HashSet`. For maps, the same rule applies to the entries.
 
-## Serialization {since=unreleased}
+## Serialization {since=0.2.0}
 
 A sorted collection with the natural order can be serialized, as long as what it contains can be. With your own comparator,
 that comparator must be serializable too. Most comparators contain a closure, which PHP cannot serialize, so they throw an

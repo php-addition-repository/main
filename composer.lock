@@ -4,7 +4,7 @@
     "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
     "This file is @generated automatically"
   ],
-  "content-hash": "19e3502d0c09a40ec14645fe16843b9d",
+  "content-hash": "83b9559c44ab2e1c5bea3c5396a8801e",
   "packages": [],
   "packages-dev": [
     {
@@ -691,11 +691,11 @@
     },
     {
       "name": "par/collections",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "dist": {
         "type": "path",
         "url": "packages/collections",
-        "reference": "00a2de79195aa4c4f7abeed1d1dae45da8a93c9f"
+        "reference": "00db0a8903d0ac13b1124600857380ca69e788bb"
       },
       "require": {
         "ext-ds": "^2.0",
@@ -732,7 +732,7 @@
       "dist": {
         "type": "path",
         "url": "packages/comparison",
-        "reference": "4ce03ae25840d8fe4e2a60934338abbb101f5eed"
+        "reference": "62c10d8898228093b5cc0e3b998e2a7ce7728fb5"
       },
       "require": {
         "php": "^8.3"
@@ -762,7 +762,7 @@
       "dist": {
         "type": "path",
         "url": "packages/stream",
-        "reference": "61e95bbbb2ef802d4098492cdab88d33c4e7a691"
+        "reference": "c0dfbde387183628fd1878e925a2e147d1d1c912"
       },
       "require": {
         "par/comparison": "^0.2",
@@ -794,7 +794,7 @@
       "dist": {
         "type": "path",
         "url": "packages/types",
-        "reference": "df389d03cf08010471ef4da2d4067a4fb7982501"
+        "reference": "b6fd73c8d85d6ea73855a81386c5abae2d14328b"
       },
       "require": {
         "par/comparison": "^0.2",
