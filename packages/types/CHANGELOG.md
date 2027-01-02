@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.3.0] - 2027-01-02
+
 ### Added
 
 - `Optional::hash()` and `Result::hash()`, through the `Hashable` contract of `par/comparison`.
@@ -40,6 +42,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `Optional` fallbacks for an absent value: `orElse()`, `orElseGet()` and `orElseThrow()`.
 - Equality between optionals through the `Equable` contract of `par/comparison`.
 
-[Unreleased]: https://github.com/php-addition-repository/main/compare/types/v0.2.0...main
+[Unreleased]: https://github.com/php-addition-repository/main/compare/types/v0.3.0...main
+[0.3.0]: https://github.com/php-addition-repository/main/tree/types/v0.3.0/packages/types
 [0.2.0]: https://github.com/php-addition-repository/main/tree/types/v0.2.0/packages/types
 [0.1.0]: https://github.com/php-addition-repository/main/tree/types/v0.1.0/packages/types
