@@ -6,9 +6,17 @@
         "has_wiki": false
     },
     "repositories": {
+        "collections": {
+            "description": "Mutable and immutable collections for PHP that compare their elements by value.",
+            "homepage": "https://php-addition-repository.github.io/main/collections/"
+        },
         "comparison": {
             "description": "Comparison contracts and ordering primitives for PHP.",
             "homepage": "https://php-addition-repository.github.io/main/comparison/"
+        },
+        "stream": {
+            "description": "Lazy steps over arrays, collections and generators for PHP, in the style of Java's streams.",
+            "homepage": "https://php-addition-repository.github.io/main/stream/"
         },
         "types": {
             "description": "Generic value types for PHP, starting with Optional.",

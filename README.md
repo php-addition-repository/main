@@ -7,16 +7,16 @@ repository contains the source of all packages and of their documentation.
 
 ## Packages
 
-| Package                                           | Use it to                                                  | Install                           |
-|---------------------------------------------------|------------------------------------------------------------|-----------------------------------|
-| [`par/comparison`](packages/comparison/README.md) | compare objects by value, and order and sort values of any type | `composer require par/comparison` |
-| [`par/types`](packages/types/README.md)           | return a value that may be absent, or an error             | `composer require par/types`      |
+| Package                                             | Use it to                                                             | Install                            |
+|-----------------------------------------------------|-----------------------------------------------------------------------|------------------------------------|
+| [`par/comparison`](packages/comparison/README.md)   | compare objects by value, and order and sort values of any type       | `composer require par/comparison`  |
+| [`par/types`](packages/types/README.md)             | return a value that may be absent, or an error                        | `composer require par/types`       |
+| [`par/collections`](packages/collections/README.md) | keep elements in lists, sets, maps and queues that find them by value | `composer require par/collections` |
+| [`par/stream`](packages/stream/README.md)           | filter, map and sort arrays, collections and generators in lazy steps | `composer require par/stream`      |
 
 The packages require PHP 8.3 or a newer 8.x release. Each one has its own version and changelog:
-[`par/comparison`](packages/comparison/CHANGELOG.md), [`par/types`](packages/types/CHANGELOG.md).
-
-[`par/collections`](packages/collections/README.md), with lists, sets, maps and queues, is not released yet.
-Neither is [`par/stream`](packages/stream/README.md), with lazy steps over arrays, collections and generators.
+[`par/comparison`](packages/comparison/CHANGELOG.md), [`par/types`](packages/types/CHANGELOG.md),
+[`par/collections`](packages/collections/CHANGELOG.md), [`par/stream`](packages/stream/CHANGELOG.md).
 
 ## Contributing
 

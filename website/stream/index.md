@@ -3,10 +3,6 @@
 A `Stream` describes steps over a series of elements, such as filtering and sorting. It works with arrays, collections,
 generators and every other iterable.
 
-::: warning Not released yet
-This package cannot be installed yet.
-:::
-
 <<< @/examples/stream/methods.php#introduction
 
 Use it when:

@@ -1,9 +1,9 @@
-# Maps {since=unreleased}
+# Maps {since=0.1.0}
 
 A map gives each key a value. Unlike an array, it accepts keys of any type, such as your own objects. `HashMap` can change,
 and `ImmutableHashMap` cannot: see [Mutable or immutable?](./mutability)
 
-## Creating a map {since=unreleased}
+## Creating a map {since=0.1.0}
 
 <<< @/examples/collections/maps.php#create
 
@@ -31,7 +31,7 @@ PHP changes an array key such as `'1'` into the integer `1`, before `from()` rec
 <<< @/examples/collections/maps.php#array-keys
 :::
 
-## Reading a map {since=unreleased}
+## Reading a map {since=0.1.0}
 
 <<< @/examples/collections/maps.php#read
 
@@ -47,7 +47,7 @@ A key with the value `null` exists, so `getOrDefault()` returns `null` for it.
 
 A `foreach` loop goes over the map as it was when the loop started, so you can change the map inside the loop.
 
-## Objects as keys {since=unreleased}
+## Objects as keys {since=0.1.0}
 
 Keys are compared with [`Values::equals()`](/comparison/values), so an equal object finds the value too:
 
@@ -56,7 +56,7 @@ Keys are compared with [`Values::equals()`](/comparison/values), so an equal obj
 The rules are the same as for the [elements of a set](./sets#your-own-objects): a key that defines its own equality must be
 [`Hashable`](/comparison/hashing), and must not change in a way that changes its hash. Values can be anything.
 
-## Keys, values and entries {since=unreleased}
+## Keys, values and entries {since=0.1.0}
 
 <<< @/examples/collections/maps.php#views
 
@@ -72,7 +72,7 @@ of a `HashMap` can change, and those of an `ImmutableHashMap` cannot.
 A map has no `stream()` itself. Start a [stream](./streams) from one of these copies, such as with
 `$ports->entries()->stream()`.
 
-## Changing a HashMap {since=unreleased}
+## Changing a HashMap {since=0.1.0}
 
 <<< @/examples/collections/maps.php#change
 
@@ -89,7 +89,7 @@ Use `computeIfAbsent()` for a value that you only want to determine once:
 
 <<< @/examples/collections/maps.php#compute
 
-## Changing an ImmutableHashMap {since=unreleased}
+## Changing an ImmutableHashMap {since=0.1.0}
 
 <<< @/examples/collections/maps.php#copy
 
@@ -101,14 +101,14 @@ Use `computeIfAbsent()` for a value that you only want to determine once:
 
 `with()` and `without()` copy the whole map, so [avoid them in a loop](./mutability#converting).
 
-## Equality {since=unreleased}
+## Equality {since=0.1.0}
 
 Two maps are equal when they have equal keys with equal values, in any order. A `HashMap` can be equal to an
 `ImmutableHashMap`.
 
 <<< @/examples/collections/maps.php#equality
 
-## Static analysis {since=unreleased}
+## Static analysis {since=0.1.0}
 
 PHPStan cannot know which types an empty map will contain, so tell it:
 

@@ -1,11 +1,11 @@
-# Queues {since=unreleased}
+# Queues {since=0.1.0}
 
 A queue is a collection from which you take the elements one by one. `ArrayDeque` gives them in the order in which you
 added them, and `PriorityQueue` gives the smallest one first. Queues are always mutable.
 
 These queues are in memory. They do not run background jobs.
 
-## ArrayDeque {since=unreleased}
+## ArrayDeque {since=0.1.0}
 
 <<< @/examples/collections/queues.php#queue
 
@@ -16,7 +16,7 @@ A deque (pronounced "deck") is a queue with two ends. Add and remove at the same
 An [`ArrayList`](./sequences) has the same methods for both ends. Use an `ArrayDeque` when code should not read or remove
 elements by their index.
 
-## PriorityQueue {since=unreleased}
+## PriorityQueue {since=0.1.0}
 
 A [comparator](/comparison/sorting) decides which element is the smallest:
 
@@ -41,7 +41,7 @@ When a change to an object affects its position, the queue can give the elements
 change it, and add it again.
 :::
 
-## Taking elements {since=unreleased}
+## Taking elements {since=0.1.0}
 
 Choose what should happen when the queue is empty:
 
@@ -56,7 +56,7 @@ Choose what should happen when the queue is empty:
 
 When `null` can be an element, use `isEmpty()` to know whether there are elements left.
 
-## Other methods {since=unreleased}
+## Other methods {since=0.1.0}
 
 | Method | Effect |
 |---|---|
@@ -75,7 +75,7 @@ A `foreach` loop goes over the elements in the order of the queue, and does not 
 A `PriorityQueue` is made for adding elements and taking the first one. All methods in the table except `add()` and
 `addAll()`, and also `foreach`, sort its elements every time.
 
-## Equality {since=unreleased}
+## Equality {since=0.1.0}
 
 Two queues are equal when they are of the same kind and have equal elements in the same order. An `ArrayDeque` is never
 equal to a `PriorityQueue`, because they put a new element in a different place:
@@ -84,7 +84,7 @@ equal to a `PriorityQueue`, because they put a new element in a different place:
 
 The comparators of two priority queues are not compared, only the order of the elements.
 
-## Serializing {since=unreleased}
+## Serializing {since=0.1.0}
 
 A `PriorityQueue` can be serialized when it uses the default order, or when its comparator can be serialized, such as your
 own class that implements `Comparator`. The comparators of `Comparators` contain a closure, so `serialize()` throws an

@@ -1,9 +1,9 @@
-# Sets {since=unreleased}
+# Sets {since=0.1.0}
 
 A set contains every element once, and finds an element quickly however many there are. `HashSet` can change, and
 `ImmutableHashSet` cannot: see [Mutable or immutable?](./mutability)
 
-## Creating a set {since=unreleased}
+## Creating a set {since=0.1.0}
 
 <<< @/examples/collections/sets.php#create
 
@@ -12,7 +12,7 @@ first one is kept.
 
 A set keeps the order in which the elements were added. This differs from Java, where a `HashSet` has no fixed order.
 
-## Finding elements {since=unreleased}
+## Finding elements {since=0.1.0}
 
 Elements are compared with [`Values::equals()`](/comparison/values), so `80` is not equal to `'80'`:
 
@@ -27,7 +27,7 @@ Elements are compared with [`Values::equals()`](/comparison/values), so `80` is 
 
 A `foreach` loop goes over the elements as they were when it started, so you can change the set inside the loop.
 
-## Your own objects {since=unreleased}
+## Your own objects {since=0.1.0}
 
 A set finds an element by its [hash](/comparison/hashing). Objects that define their own equality must therefore be
 `Hashable`:
@@ -45,7 +45,7 @@ mutable collections. An immutable one can be an element:
 When a change to an object changes its hash, the set does not find the object anymore.
 :::
 
-## Changing a HashSet {since=unreleased}
+## Changing a HashSet {since=0.1.0}
 
 | Method | Effect |
 |---|---|
@@ -62,7 +62,7 @@ Use `addAll()`, `retainAll()` and `removeAll()` for a union, an intersection and
 
 <<< @/examples/collections/sets.php#combine
 
-## Changing an ImmutableHashSet {since=unreleased}
+## Changing an ImmutableHashSet {since=0.1.0}
 
 <<< @/examples/collections/sets.php#copy
 
@@ -74,7 +74,7 @@ Use `addAll()`, `retainAll()` and `removeAll()` for a union, an intersection and
 
 `with()` and `without()` copy the whole set, so [avoid them in a loop](./mutability#converting).
 
-## Equality {since=unreleased}
+## Equality {since=0.1.0}
 
 Two sets are equal when they have equal elements, in any order. A `HashSet` can be equal to an `ImmutableHashSet`, but
 never to a sequence.

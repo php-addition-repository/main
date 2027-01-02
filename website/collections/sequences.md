@@ -1,15 +1,15 @@
-# Sequences {since=unreleased}
+# Sequences {since=0.1.0}
 
 A sequence keeps its elements in order and gives each one an index, starting at 0. `ArrayList` can change, and
 `ImmutableArrayList` cannot: see [Mutable or immutable?](./mutability)
 
-## Creating a sequence {since=unreleased}
+## Creating a sequence {since=0.1.0}
 
 <<< @/examples/collections/sequences.php#create
 
 `from()` accepts any iterable and does not use its keys. Both classes have the same two methods.
 
-## Reading elements {since=unreleased}
+## Reading elements {since=0.1.0}
 
 <<< @/examples/collections/sequences.php#read
 
@@ -24,7 +24,7 @@ A sequence keeps its elements in order and gives each one an index, starting at 
 
 A `foreach` loop goes over the elements as they were when it started, so you can change the sequence inside the loop.
 
-## Finding elements {since=unreleased}
+## Finding elements {since=0.1.0}
 
 Elements are compared with [`Values::equals()`](/comparison/values). Objects that are [`Equable`](/comparison/equality)
 are therefore found by value, and `1` is not equal to `'1'`:
@@ -37,7 +37,7 @@ are therefore found by value, and `1` is not equal to `'1'`:
 | `containsAll($elements)` | whether there is an equal element for each of the given ones |
 | `indexOf($element)`, `lastIndexOf($element)` | the index of the first or last equal element, or `null` |
 
-## Changing an ArrayList {since=unreleased}
+## Changing an ArrayList {since=0.1.0}
 
 <<< @/examples/collections/sequences.php#change
 
@@ -59,7 +59,7 @@ are therefore found by value, and `1` is not equal to `'1'`:
 
 Adding and removing is fast at both ends. That makes an `ArrayList` suitable as a stack or a queue as well.
 
-## Changing an ImmutableArrayList {since=unreleased}
+## Changing an ImmutableArrayList {since=0.1.0}
 
 <<< @/examples/collections/sequences.php#copy
 
@@ -69,7 +69,7 @@ Adding and removing is fast at both ends. That makes an `ArrayList` suitable as 
 | `without($element)` | without the first equal element |
 | `withoutAll($elements)` | without every element that is equal to one of the given ones |
 
-## Equality {since=unreleased}
+## Equality {since=0.1.0}
 
 Two sequences are equal when they have equal elements in the same order. An `ArrayList` can be equal to an
 `ImmutableArrayList`.

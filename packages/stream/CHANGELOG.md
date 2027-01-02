@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.1.0] - 2027-01-02
+
 ### Added
 
 - `Stream`, which passes the elements of any iterable through steps one at a time, and only when a result is requested.
@@ -17,4 +19,5 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
     `noneMatch()`.
 - `StreamAlreadyUsedException`, which extends PHP's `LogicException` and is thrown when a stream is used twice.
 
-[Unreleased]: https://github.com/php-addition-repository/main/commits/main/packages/stream
+[Unreleased]: https://github.com/php-addition-repository/main/compare/stream/v0.1.0...main
+[0.1.0]: https://github.com/php-addition-repository/main/tree/stream/v0.1.0/packages/stream
