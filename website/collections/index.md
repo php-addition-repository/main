@@ -17,8 +17,10 @@ extension, add its polyfill. It is much slower for sets and maps with more than 
 operations on large lists, such as removing the first element:
 
 ```sh
-composer require par/collections php-ds/php-ds
+composer require par/collections php-ds/php-ds --ignore-platform-req=ext-ds
 ```
+
+Only this command needs the option, because Composer does not yet see that the polyfill replaces the extension.
 
 ## What is in the package
 
