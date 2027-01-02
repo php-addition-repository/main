@@ -27,7 +27,7 @@ interface ImmutableSet extends Set, ImmutableCollection
      *
      * @return ImmutableSet<E|T>
      *
-     * @throws UnhashableException when the element is equable but not hashable
+     * @throws UnhashableException when the set needs a hash, and the element is equable but not hashable
      */
     public function with(mixed $element): ImmutableSet;
 

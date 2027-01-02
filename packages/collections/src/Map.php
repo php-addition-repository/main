@@ -18,9 +18,9 @@ use Par\Comparison\Values;
  * This interface does not promise that the entries stay the same, because a {@see MutableMap} is a map too. Ask for an
  * {@see ImmutableMap} when that matters.
  *
- * Keys are compared with {@see Values::equals()} and found with {@see Values::hash()}. A key that defines its own equality
- * must therefore be {@see Hashable}, otherwise every method that receives it throws an {@see UnhashableException}. The hash
- * of a key must not change while it is in the map.
+ * Keys are compared with {@see Values::equals()}. {@see HashMap} and {@see ImmutableHashMap} find them with
+ * {@see Values::hash()}. A key that defines its own equality must be {@see Hashable} there, otherwise every method that
+ * receives it throws an {@see UnhashableException}. The hash of a key must not change while it is in the map.
  *
  * Two maps are equal when they have equal keys with equal values, in any order.
  *

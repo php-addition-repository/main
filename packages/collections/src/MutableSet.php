@@ -22,7 +22,7 @@ interface MutableSet extends Set, MutableCollection
     /**
      * Adds an element, unless there is an equal one. The existing element is kept then.
      *
-     * @throws UnhashableException when the element is equable but not hashable
+     * @throws UnhashableException when the set needs a hash, and the element is equable but not hashable
      */
     public function add(mixed $element): bool;
 

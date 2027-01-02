@@ -10,7 +10,8 @@ A set contains every element once, and finds an element quickly however many the
 `from()` accepts any iterable and does not use its keys. Both classes have the same two methods. Of equal elements, the
 first one is kept.
 
-A set keeps the order in which the elements were added. This differs from Java, where a `HashSet` has no fixed order.
+A set keeps the order in which the elements were added. This differs from Java, where a `HashSet` has no fixed order. Use
+a [sorted set](./sorted) for another order.
 
 ## Finding elements {since=0.1.0}
 

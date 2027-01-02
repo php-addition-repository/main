@@ -7,6 +7,7 @@ namespace Par\Collections;
 use Ds\Set as DsSet;
 use Iterator;
 use Par\Comparison\Equable;
+use Par\Comparison\Exception\UnhashableException;
 use Par\Stream\Stream;
 
 use function array_map;
@@ -109,7 +110,12 @@ abstract class AbstractSet implements Set
 
     public function equals(?Equable $other): bool
     {
-        return $other instanceof Set && count($this) === count($other) && $this->containsAll($other);
+        try {
+            return $other instanceof Set && count($this) === count($other) && $this->containsAll($other);
+        } catch (UnhashableException) {
+            // A sorted set can have an element without a hash, which cannot be in this set.
+            return false;
+        }
     }
 
     /**
