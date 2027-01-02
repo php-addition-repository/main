@@ -43,5 +43,6 @@ All types are in the `Par\Collections` namespace. The exceptions are in `Par\Col
 | [`IndexOutOfBoundsException`](./sequences#reading-elements) | a sequence does not have the index |
 | [`EmptyCollectionException`](./sequences#reading-elements) | you ask for the first or last element, and there is none |
 | [`KeyNotFoundException`](./maps#reading-a-map) | a map does not have the key |
+| [`DuplicateKeyException`](./maps#creating-a-map) | you create a map with the same key twice |
 
-They all extend PHP's `OutOfBoundsException`.
+The last one extends PHP's `InvalidArgumentException`, and the others its `OutOfBoundsException`.

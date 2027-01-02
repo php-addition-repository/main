@@ -7,6 +7,7 @@ namespace Par\Collections;
 use ArgumentCountError;
 use Ds\Map as DsMap;
 use Iterator;
+use Par\Collections\Exception\DuplicateKeyException;
 use Par\Collections\Exception\KeyNotFoundException;
 use Par\Comparison\Equable;
 use Par\Comparison\Values;
@@ -182,6 +183,7 @@ abstract class AbstractMap implements Map
      * @return DsMap<mixed, mixed>
      *
      * @throws ArgumentCountError when a key has no value, or there are too many pairs
+     * @throws DuplicateKeyException when keys are equal
      */
     final protected static function pairs(array $arguments): DsMap
     {
@@ -198,7 +200,7 @@ abstract class AbstractMap implements Map
 
         $entries = new DsMap();
         for ($index = 0; $index < $count; $index += 2) {
-            self::store($entries, HashKey::wrap($arguments[$index]), $arguments[$index + 1]);
+            self::storeNew($entries, $arguments[$index], $arguments[$index + 1]);
         }
 
         return $entries;
@@ -210,12 +212,14 @@ abstract class AbstractMap implements Map
      * @param array<Entry<mixed, mixed>> $entries
      *
      * @return DsMap<mixed, mixed>
+     *
+     * @throws DuplicateKeyException when keys are equal
      */
     final protected static function entriesOf(array $entries): DsMap
     {
         $copy = new DsMap();
         foreach ($entries as $entry) {
-            self::store($copy, HashKey::wrap($entry->key), $entry->value);
+            self::storeNew($copy, $entry->key, $entry->value);
         }
 
         return $copy;
@@ -239,5 +243,20 @@ abstract class AbstractMap implements Map
         }
 
         $entries->put($key, $value);
+    }
+
+    /**
+     * Adds a key that must not be there yet.
+     *
+     * @param DsMap<mixed, mixed> $entries
+     */
+    private static function storeNew(DsMap $entries, mixed $key, mixed $value): void
+    {
+        $wrapped = HashKey::wrap($key);
+        if ($entries->hasKey($wrapped)) {
+            throw DuplicateKeyException::forKey($key);
+        }
+
+        $entries->put($wrapped, $value);
     }
 }

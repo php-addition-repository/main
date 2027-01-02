@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Par\Collections;
 
 use ArgumentCountError;
+use Par\Collections\Exception\DuplicateKeyException;
 use Par\Comparison\Exception\UnhashableException;
 use Par\Comparison\Values;
 
@@ -27,8 +28,6 @@ final class ImmutableHashMap extends AbstractMap implements ImmutableMap
     /**
      * Creates a map from one to four keys that are each followed by their value. Use {@see self::ofEntries()} for more.
      *
-     * When keys are equal, the first key and the last value are kept.
-     *
      * @template TKey
      * @template TValue
      *
@@ -44,6 +43,7 @@ final class ImmutableHashMap extends AbstractMap implements ImmutableMap
      * @return self<TKey, TValue>
      *
      * @throws ArgumentCountError when a key has no value, or there are more than four pairs
+     * @throws DuplicateKeyException when keys are equal
      */
     public static function of(
         mixed $key1,
@@ -59,7 +59,7 @@ final class ImmutableHashMap extends AbstractMap implements ImmutableMap
     }
 
     /**
-     * Creates a map with the given entries. When keys are equal, the first key and the last value are kept.
+     * Creates a map with the given entries.
      *
      * @template TKey
      * @template TValue
@@ -67,6 +67,8 @@ final class ImmutableHashMap extends AbstractMap implements ImmutableMap
      * @param Entry<TKey, TValue> ...$entries
      *
      * @return self<TKey, TValue>
+     *
+     * @throws DuplicateKeyException when keys are equal
      */
     public static function ofEntries(Entry ...$entries): self
     {

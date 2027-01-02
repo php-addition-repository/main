@@ -21,5 +21,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `stream()` on every collection, which starts a `Stream` of `par/stream` with its elements.
 - `IndexOutOfBoundsException`, `EmptyCollectionException` and `KeyNotFoundException`, which extend PHP's
   `OutOfBoundsException`.
+- `DuplicateKeyException`, which extends PHP's `InvalidArgumentException`.
 
 [Unreleased]: https://github.com/php-addition-repository/main/commits/main/packages/collections

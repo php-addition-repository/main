@@ -13,6 +13,7 @@ use PHPUnit\Framework\TestCase;
 use Par\Collections\AbstractMap;
 use Par\Collections\ArrayList;
 use Par\Collections\Entry;
+use Par\Collections\Exception\DuplicateKeyException;
 use Par\Collections\Exception\KeyNotFoundException;
 use Par\Collections\HashKey;
 use Par\Collections\HashMap;
@@ -33,6 +34,7 @@ use stdClass;
 #[CoversClass(HashMap::class)]
 #[CoversClass(ImmutableHashMap::class)]
 #[CoversClass(HashKey::class)]
+#[CoversClass(DuplicateKeyException::class)]
 #[CoversClass(KeyNotFoundException::class)]
 final class MapTest extends TestCase
 {
@@ -103,7 +105,7 @@ final class MapTest extends TestCase
      * @param class-string<HashMap<mixed, mixed>|ImmutableHashMap<mixed, mixed>> $class
      */
     #[DataProvider('provideClasses')]
-    public function testEqualKeysKeepTheFirstKeyAndTheLastValue(string $class): void
+    public function testEqualKeysOfAnIterableKeepTheFirstKeyAndTheLastValue(string $class): void
     {
         $word = new Word('a');
         $again = new Word('A');
@@ -112,14 +114,45 @@ final class MapTest extends TestCase
             yield 'b' => 2;
             yield $again => 3;
         };
-        $expected = [[$word, 3], ['b', 2]];
 
-        self::assertEntries($expected, $class::of($word, 1, 'b', 2, $again, 3));
-        self::assertEntries($expected, $class::from($generator()));
-        self::assertEntries(
-            $expected,
-            $class::ofEntries(new Entry($word, 1), new Entry('b', 2), new Entry($again, 3))
-        );
+        self::assertEntries([[$word, 3], ['b', 2]], $class::from($generator()));
+    }
+
+    /**
+     * @param class-string<HashMap<mixed, mixed>|ImmutableHashMap<mixed, mixed>> $class
+     */
+    #[DataProvider('provideDuplicateKeys')]
+    public function testSeparateKeysMustBeDifferent(string $class, mixed $key, mixed $equal, string $message): void
+    {
+        $calls = [
+            static fn () => $class::of($key, 1, 'other', 2, $equal, 1),
+            static fn () => $class::ofEntries(new Entry($key, 1), new Entry('other', 2), new Entry($equal, 1)),
+        ];
+
+        foreach ($calls as $index => $call) {
+            try {
+                $call();
+                self::fail("Call $index was not rejected.");
+            } catch (DuplicateKeyException $exception) {
+                self::assertSame($message, $exception->getMessage());
+            }
+        }
+    }
+
+    /**
+     * @return iterable<string, array{class-string<HashMap<mixed, mixed>|ImmutableHashMap<mixed, mixed>>, mixed, mixed, string}>
+     */
+    public static function provideDuplicateKeys(): iterable
+    {
+        yield 'integer' => [HashMap::class, 1, 1, 'Key 1 is given more than once'];
+        yield 'string' => [ImmutableHashMap::class, 'a', 'a', 'Key "a" is given more than once'];
+        yield 'equal objects' => [
+            HashMap::class,
+            new Word('a'),
+            new Word('A'),
+            'A key of type "' . Word::class . '" is given more than once',
+        ];
+        yield 'null' => [ImmutableHashMap::class, null, null, 'A key of type "null" is given more than once'];
     }
 
     /**

@@ -14,6 +14,16 @@ $codes = HashMap::ofEntries(new Entry('1', 'text'), new Entry(1, 'number'));
 var_dump($codes->get('1'));  // => string(4) "text"
 // #endregion create
 
+// #region duplicate
+use Par\Collections\Exception\DuplicateKeyException;
+
+try {
+    HashMap::of('apple', 3, 'apple', 5);
+} catch (DuplicateKeyException $exception) {
+    echo $exception->getMessage(), "\n";  // => Key "apple" is given more than once
+}
+// #endregion duplicate
+
 // #region array-keys
 $converted = HashMap::from(['1' => 'text']);
 

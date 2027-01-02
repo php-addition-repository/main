@@ -13,8 +13,14 @@ and `ImmutableHashMap` cannot: see [Mutable or immutable?](./mutability)
 | `ofEntries(...$entries)` | any number of `Entry` objects |
 | `from($iterable)` | the keys and values of an array or another iterable |
 
-Both classes have the same three methods. When keys are equal, the first key and the last value are kept. `of()` throws
-PHP's `ArgumentCountError` when a key has no value, or when there are more than four pairs.
+Both classes have the same three methods. `of()` throws PHP's `ArgumentCountError` when a key has no value, or when
+there are more than four pairs.
+
+The keys that you give to `of()` and `ofEntries()` must be different. Equal keys are probably a mistake there, so they throw
+a `DuplicateKeyException`. An iterable can also contain equal keys, such as a generator. `from()` then keeps the first key
+and the last value, as `put()` does:
+
+<<< @/examples/collections/maps.php#duplicate
 
 A map keeps the order in which the keys were added. This differs from Java, where a `HashMap` has no fixed order.
 

@@ -6,6 +6,7 @@ namespace Par\Collections;
 
 use ArgumentCountError;
 use Ds\Map as DsMap;
+use Par\Collections\Exception\DuplicateKeyException;
 
 use function func_get_args;
 
@@ -23,8 +24,6 @@ final class HashMap extends AbstractMap implements MutableMap
     /**
      * Creates a map from one to four keys that are each followed by their value. Use {@see self::ofEntries()} for more.
      *
-     * When keys are equal, the first key and the last value are kept.
-     *
      * @template TKey
      * @template TValue
      *
@@ -40,6 +39,7 @@ final class HashMap extends AbstractMap implements MutableMap
      * @return self<TKey, TValue>
      *
      * @throws ArgumentCountError when a key has no value, or there are more than four pairs
+     * @throws DuplicateKeyException when keys are equal
      */
     public static function of(
         mixed $key1,
@@ -55,7 +55,7 @@ final class HashMap extends AbstractMap implements MutableMap
     }
 
     /**
-     * Creates a map with the given entries. When keys are equal, the first key and the last value are kept.
+     * Creates a map with the given entries.
      *
      * @template TKey
      * @template TValue
@@ -63,6 +63,8 @@ final class HashMap extends AbstractMap implements MutableMap
      * @param Entry<TKey, TValue> ...$entries
      *
      * @return self<TKey, TValue>
+     *
+     * @throws DuplicateKeyException when keys are equal
      */
     public static function ofEntries(Entry ...$entries): self
     {
