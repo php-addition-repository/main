@@ -7,6 +7,8 @@ namespace Par\Types;
 use Iterator;
 use IteratorIterator;
 use Par\Comparison\Equable;
+use Par\Comparison\Exception\UnhashableException;
+use Par\Comparison\Hashable;
 use Par\Comparison\Values;
 use Par\Types\Exception\NoSuchElementException;
 use Throwable;
@@ -21,9 +23,9 @@ use function key;
  *
  * @template-covariant TValue
  *
- * @implements Equable<Optional<mixed>>
+ * @implements Hashable<Optional<mixed>>
  */
-final readonly class Optional implements Equable
+final readonly class Optional implements Hashable
 {
     /**
      * @param TValue|null $value
@@ -96,6 +98,16 @@ final readonly class Optional implements Equable
         return $other instanceof self
             && $this->isPresent() === $other->isPresent()
             && Values::equals($this->value, $other->value);
+    }
+
+    /**
+     * Returns the hash of the value, made with {@see Values::hash()}.
+     *
+     * @throws UnhashableException when the value is equable but not hashable
+     */
+    public function hash(): int|string
+    {
+        return Values::hash($this->value);
     }
 
     /**

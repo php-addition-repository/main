@@ -4,7 +4,7 @@
     "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
     "This file is @generated automatically"
   ],
-  "content-hash": "91fbca3aa4333ba0f76a7cecdbc3e951",
+  "content-hash": "c7750425863cc51cb651238ba9fa0bf0",
   "packages": [],
   "packages-dev": [
     {
@@ -691,11 +691,11 @@
     },
     {
       "name": "par/comparison",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "dist": {
         "type": "path",
         "url": "packages/comparison",
-        "reference": "b293e8a2ec140b7efa93482137ef4c29b259a3ba"
+        "reference": "53c0d7c38df9f8539eff3b9aef4b52e4eaaf60f3"
       },
       "require": {
         "php": "^8.3"
@@ -725,10 +725,10 @@
       "dist": {
         "type": "path",
         "url": "packages/types",
-        "reference": "e037146130c2d52bd5ececea5b4e62bbb8008e7b"
+        "reference": "3629d27ec67712bc717516809ec2c2dfe83c1a75"
       },
       "require": {
-        "par/comparison": "^0.1",
+        "par/comparison": "^0.2",
         "php": "^8.3"
       },
       "type": "library",

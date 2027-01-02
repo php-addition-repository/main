@@ -48,6 +48,7 @@ Values::equals(1, '1');                                        // false
 - [Ordering](https://php-addition-repository.github.io/main/comparison/ordering) with `Comparable` and `Order`
 - [Sorting](https://php-addition-repository.github.io/main/comparison/sorting) with `Comparator` and `Comparators`
 - [Equality](https://php-addition-repository.github.io/main/comparison/equality) with `Equable`
+- [Hashing](https://php-addition-repository.github.io/main/comparison/hashing) with `Hashable`
 - [Comparing mixed values](https://php-addition-repository.github.io/main/comparison/values) with `Values`
 - [Changelog](CHANGELOG.md)
 

@@ -4,13 +4,29 @@ declare(strict_types=1);
 
 namespace Par\Comparison;
 
+use DateTimeInterface;
 use Par\Comparison\Equality\DateTimeStrategy;
 use Par\Comparison\Equality\EqualityStrategy;
 use Par\Comparison\Equality\EquableStrategy;
 use Par\Comparison\Equality\IdentityStrategy;
+use Par\Comparison\Exception\UnhashableException;
+use UnitEnum;
+
+use function bin2hex;
+use function get_resource_id;
+use function hash;
+use function is_array;
+use function is_bool;
+use function is_float;
+use function is_int;
+use function is_object;
+use function is_string;
+use function pack;
+use function spl_object_id;
+use function strlen;
 
 /**
- * Determines equality between values of any type.
+ * Determines equality between values of any type, and hashes that match it.
  */
 final class Values
 {
@@ -120,6 +136,55 @@ final class Values
     public static function equalsNoneOf(mixed $value, mixed ...$otherValues): bool
     {
         return self::equalsNoneIn($value, $otherValues);
+    }
+
+    /**
+     * Returns a hash of the value. Values that are equal according to {@see self::equals()} have the same hash.
+     *
+     * Different values can have the same hash, so equal hashes do not mean that the values are equal.
+     *
+     * - A {@see Hashable} value provides its own hash.
+     * - The hash of a scalar, null, an enum case or a date-time is the same in every process.
+     * - The hash of an array depends on its keys, the hashes of its items and their order.
+     * - The hash of any other object or a resource is its identity. It is only valid while the value exists, and can be
+     *   different in another process.
+     *
+     * @throws UnhashableException when the value, or an item of an array, is equable but not hashable
+     */
+    public static function hash(mixed $value): int|string
+    {
+        return match (true) {
+            is_int($value), is_string($value) => $value,
+            $value === null => 'null',
+            is_bool($value) => $value ? 'true' : 'false',
+            // Zero and negative zero are equal, but have different bytes.
+            is_float($value) => 'float ' . bin2hex(pack('E', $value === 0.0 ? 0.0 : $value)),
+            is_array($value) => self::hashArray($value),
+            $value instanceof Hashable => $value->hash(),
+            $value instanceof Equable => throw UnhashableException::fromEquable($value),
+            $value instanceof UnitEnum => $value::class . '::' . $value->name,
+            $value instanceof DateTimeInterface => DateTimeStrategy::describe($value),
+            is_object($value) => spl_object_id($value),
+            // Only a resource is left. It can be closed, and is_resource() returns false then.
+            default => get_resource_id($value),
+        };
+    }
+
+    /**
+     * @param array<mixed> $values
+     */
+    private static function hashArray(array $values): string
+    {
+        $parts = '';
+
+        foreach ($values as $key => $value) {
+            foreach ([$key, self::hash($value)] as $part) {
+                // The type and length keep ['ab', 'c'] apart from ['a', 'bc'], and 1 from '1'.
+                $parts .= is_int($part) ? "i$part;" : 's' . strlen($part) . ":$part;";
+            }
+        }
+
+        return 'array ' . hash('xxh128', $parts);
     }
 
     /**

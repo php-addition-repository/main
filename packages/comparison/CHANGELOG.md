@@ -17,6 +17,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `Comparators::comesBefore()`, `comesBeforeOrEquals()`, `comesAfter()` and `comesAfterOrEquals()` to test the order of
   two values.
 - `Order::invert()` to swap lesser and greater.
+- `Hashable` contract for equable objects that provide a hash, so that they can be found quickly.
+- `Values::hash()` to hash a value of any type, so that equal values have the same hash. It throws an
+  `UnhashableException` for an `Equable` object that is not `Hashable`.
 
 ## [0.1.0] - 2026-12-31
 

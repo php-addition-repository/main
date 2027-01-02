@@ -94,6 +94,13 @@ equal.
 Two separate exceptions are never equal, even with the same class and message. Use an enum or an `Equable` object as the
 error when you need to compare failures.
 
+## Hash {since=unreleased}
+
+`hash()` makes `Result` [`Hashable`](/comparison/hashing). Equal results have the same hash. When the result or error is
+an `Equable` object without a hash, `hash()` throws an `UnhashableException`.
+
+<<< @/examples/types/result.php#hash
+
 ## Serialization {since=0.2.0}
 
 A `Result` can be serialized when its result or error can. Be careful with exceptions: their stack trace can contain the

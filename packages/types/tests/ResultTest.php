@@ -10,6 +10,7 @@ use Generator;
 use JsonException;
 use LogicException;
 use Par\Comparison\Equable;
+use Par\Comparison\Exception\UnhashableException;
 use Par\Comparison\Values;
 use Par\Types\Exception\NoSuchElementException;
 use Par\Types\Optional;
@@ -238,6 +239,32 @@ final class ResultTest extends TestCase
         yield 'success and failure' => [Result::success(1), Result::failure(1), false];
         yield 'success and null' => [Result::success(), null, false];
         yield 'success and optional' => [Result::success(1), Optional::fromNullable(1), false];
+    }
+
+    public function testEqualResultsHaveTheSameHash(): void
+    {
+        $date = '2026-01-01 12:00:00 UTC';
+
+        self::assertSame(
+            Result::success(new DateTimeImmutable($date))->hash(),
+            Values::hash(Result::success(new DateTimeImmutable($date))),
+        );
+        self::assertSame(Result::failure(Problem::Invalid)->hash(), Result::failure(Problem::Invalid)->hash());
+        self::assertNotSame(Result::success(1)->hash(), Result::failure(1)->hash());
+    }
+
+    public function testAResultWithAnUnhashableErrorHasNoHash(): void
+    {
+        $error = new class () implements Equable {
+            public function equals(?Equable $other): bool
+            {
+                return $other instanceof self;
+            }
+        };
+
+        $this->expectException(UnhashableException::class);
+
+        Result::failure($error)->hash();
     }
 
     public function testASerializedResultIsEqualAfterwards(): void

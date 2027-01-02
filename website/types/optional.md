@@ -70,6 +70,13 @@ To pass on the reason why there is no value, turn the optional into a [`Result`]
 
 An optional never equals `null` or an `Equable` of another type, even when it contains an equal value.
 
+## Hash {since=unreleased}
+
+`hash()` makes `Optional` [`Hashable`](/comparison/hashing). Equal optionals have the same hash. When the value is an
+`Equable` object without a hash, `hash()` throws an `UnhashableException`.
+
+<<< @/examples/types/optional.php#hash
+
 ## Static analysis {since=0.1.0}
 
 `Optional` is generic for PHPStan:
