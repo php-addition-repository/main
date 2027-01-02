@@ -20,7 +20,7 @@ as `Par\Types`.
 
 `par/types` uses `par/comparison` for equality, so Composer installs that package with it.
 
-[`par/collections`](/collections/), with mutable and immutable lists and sets, is not released yet. Neither is
+[`par/collections`](/collections/), with mutable and immutable lists, sets and maps, is not released yet. Neither is
 [`par/stream`](/stream/), with lazy steps over arrays, collections and generators.
 
 ## A first example
