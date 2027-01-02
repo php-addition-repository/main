@@ -695,7 +695,7 @@
       "dist": {
         "type": "path",
         "url": "packages/collections",
-        "reference": "0776c19d274ec4d071519100bc3fb3676782a7ec"
+        "reference": "29aea5ae7ac24483d02305ffda63002875167d38"
       },
       "require": {
         "ext-ds": "^2.0",
@@ -703,7 +703,7 @@
         "php": "^8.3"
       },
       "suggest": {
-        "php-ds/php-ds": "Replaces ext-ds where the extension cannot be installed, but is slower for some operations"
+        "php-ds/php-ds": "Replaces ext-ds where the extension cannot be installed, but is much slower for large sets"
       },
       "type": "library",
       "autoload": {

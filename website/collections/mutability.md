@@ -15,6 +15,8 @@ Use the least demanding type that your code needs:
 | changes the sequence of the caller | `MutableSequence` |
 | keeps the sequence, such as in a property | `ImmutableSequence` |
 
+Sets have the same three types: `Set`, `MutableSet` and `ImmutableSet`.
+
 `Sequence` accepts both versions. It does not promise that the elements stay the same, because other code can still change
 a mutable sequence that you received as a `Sequence`.
 
