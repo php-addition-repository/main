@@ -50,6 +50,10 @@ echo implode(', ', array_column($versions, 'number'));  // => 1, 2, 3
 
 echo PHP_EOL;
 
+// #region invert
+var_dump($first->compare($second)->invert());  // => enum(Par\Comparison\Order::Greater)
+// #endregion invert
+
 // #region incomparable
 try {
     $first->compare(new Priority());

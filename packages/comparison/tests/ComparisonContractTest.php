@@ -24,6 +24,13 @@ final class ComparisonContractTest extends TestCase
         self::assertSame(1, Order::Greater->value);
     }
 
+    public function testOrderCanBeInverted(): void
+    {
+        self::assertSame(Order::Greater, Order::Lesser->invert());
+        self::assertSame(Order::Equal, Order::Equal->invert());
+        self::assertSame(Order::Lesser, Order::Greater->invert());
+    }
+
     public function testComparableUsesSelfAsTheParameterType(): void
     {
         $type = (new ReflectionMethod(Comparable::class, 'compare'))->getParameters()[0]->getType();

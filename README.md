@@ -9,7 +9,7 @@ repository contains the source of all packages and of their documentation.
 
 | Package                                           | Use it to                                                  | Install                           |
 |---------------------------------------------------|------------------------------------------------------------|-----------------------------------|
-| [`par/comparison`](packages/comparison/README.md) | compare objects by value, order them, and compare any type | `composer require par/comparison` |
+| [`par/comparison`](packages/comparison/README.md) | compare objects by value, and order and sort values of any type | `composer require par/comparison` |
 | [`par/types`](packages/types/README.md)           | return a value that may be absent, or an error             | `composer require par/types`      |
 
 The packages require PHP 8.3 or a newer 8.x release. Each one has its own version and changelog:

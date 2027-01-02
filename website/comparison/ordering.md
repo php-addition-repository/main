@@ -27,6 +27,14 @@ The backing values are the ones that PHP's sort functions expect, so you can sor
 
 <<< @/examples/comparison/ordering.php#sort
 
+A [`Comparator`](./sorting) does this for you, and can also sort by something else than the order of the object itself.
+
+### Inverting an order {since=0.2.0}
+
+`Order::invert()` swaps `Lesser` and `Greater`, and leaves `Equal` as it is:
+
+<<< @/examples/comparison/ordering.php#invert
+
 ## Unsupported values {since=0.1.0}
 
 Throw an `IncomparableException` when your class cannot be compared with the other object:

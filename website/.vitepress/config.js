@@ -39,6 +39,7 @@ export default defineConfig({
           { text: 'Overview', link: '/comparison/' },
           { text: 'Why equality by value?', link: '/comparison/why-equality' },
           { text: 'Ordering', link: '/comparison/ordering' },
+          { text: 'Sorting', link: '/comparison/sorting' },
           { text: 'Equality', link: '/comparison/equality' },
           { text: 'Comparing mixed values', link: '/comparison/values' },
         ].map(withPageBadge),
