@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.2.0] - 2027-01-02
+
 ### Added
 
 - `Comparator` contract for an order that is separate from the values, such as users by name. A comparator can be
@@ -32,5 +34,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `Values` helpers that determine equality between values of any type: `equals()`, `equalsAnyIn()`, `equalsAnyOf()`,
   `equalsNoneIn()` and `equalsNoneOf()`. PHPStan narrows the type of the first value after a match.
 
-[Unreleased]: https://github.com/php-addition-repository/main/compare/comparison/v0.1.0...main
+[Unreleased]: https://github.com/php-addition-repository/main/compare/comparison/v0.2.0...main
+[0.2.0]: https://github.com/php-addition-repository/main/tree/comparison/v0.2.0/packages/comparison
 [0.1.0]: https://github.com/php-addition-repository/main/tree/comparison/v0.1.0/packages/comparison
