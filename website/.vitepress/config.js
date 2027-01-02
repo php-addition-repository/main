@@ -41,6 +41,7 @@ export default defineConfig({
           { text: 'Ordering', link: '/comparison/ordering' },
           { text: 'Sorting', link: '/comparison/sorting' },
           { text: 'Equality', link: '/comparison/equality' },
+          { text: 'Hashing', link: '/comparison/hashing' },
           { text: 'Comparing mixed values', link: '/comparison/values' },
         ].map(withPageBadge),
       },

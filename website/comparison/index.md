@@ -19,10 +19,11 @@ composer require par/comparison
 | [`Comparators`](./sorting#creating-a-comparator) <Since page="comparison/sorting" /> | Creates comparators, and tests which value comes first |
 | [`IncomparableException`](./ordering#unsupported-values) <Since page="comparison/ordering" /> | Thrown when two values cannot be compared |
 | [`Equable`](./equality) <Since page="comparison/equality" /> | Contract for objects that define their own equality |
+| [`Hashable`](./hashing) <Since page="comparison/hashing" /> | Contract for equable objects that provide a hash |
+| [`UnhashableException`](./hashing#objects-without-a-hash) <Since page="comparison/hashing" /> | Thrown when an equable object does not provide a hash |
 | [`Values`](./values) <Since page="comparison/values" /> | Helpers that determine equality between values of any type |
 
-All types are in the `Par\Comparison` namespace, except `IncomparableException`, which is in
-`Par\Comparison\Exception`.
+All types are in the `Par\Comparison` namespace, except the exceptions, which are in `Par\Comparison\Exception`.
 
 ## Ordering or equality?
 

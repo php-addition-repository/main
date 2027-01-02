@@ -125,3 +125,7 @@ var_dump($apples->equals(Result::success(5)));                          // => bo
 var_dump($kiwis->equals(Result::failure(OrderError::UnknownProduct)));  // => bool(true)
 var_dump(Result::success(5)->equals(Result::failure(5)));               // => bool(false)
 // #endregion equality
+
+// #region hash
+var_dump($apples->hash() === Result::success(5)->hash());  // => bool(true)
+// #endregion hash

@@ -24,7 +24,14 @@ final readonly class DateTimeStrategy implements EqualityStrategy
             return null;
         }
 
-        return $value::class === $otherValue::class
-            && $value->format(self::FORMAT) === $otherValue->format(self::FORMAT);
+        return self::describe($value) === self::describe($otherValue);
+    }
+
+    /**
+     * Returns everything that determines equality, so that two date-times are equal when their descriptions are the same.
+     */
+    public static function describe(DateTimeInterface $value): string
+    {
+        return $value::class . ' ' . $value->format(self::FORMAT);
     }
 }

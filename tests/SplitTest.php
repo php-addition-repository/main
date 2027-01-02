@@ -311,10 +311,10 @@ final class SplitTest extends TestCase
 
         [$status, $output] = $this->installInConsumer('par/types', [$this->remote, $types]);
         self::assertNotSame(0, $status, $output);
-        self::assertStringContainsString('par/types v0.1.0 requires par/comparison ^0.1', $output);
+        self::assertStringContainsString('par/types v0.1.0 requires par/comparison ^0.2', $output);
 
-        $this->tagRelease('0.1.0');
-        $this->assertSplitSucceeds('release', 'comparison', 'comparison/v0.1.0');
+        $this->tagRelease('0.2.0');
+        $this->assertSplitSucceeds('release', 'comparison', 'comparison/v0.2.0');
 
         [$status, $output] = $this->installInConsumer('par/types', [$this->remote, $types]);
         self::assertSame(0, $status, $output);

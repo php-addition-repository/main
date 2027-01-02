@@ -7,6 +7,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- `Optional::hash()` and `Result::hash()`, through the `Hashable` contract of `par/comparison`.
+
+### Changed
+
+- Requires `par/comparison` 0.2.
+
 ## [0.2.0] - 2027-01-02
 
 ### Added

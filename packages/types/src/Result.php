@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Par\Types;
 
 use Par\Comparison\Equable;
+use Par\Comparison\Exception\UnhashableException;
+use Par\Comparison\Hashable;
 use Par\Comparison\Values;
 use Par\Types\Exception\NoSuchElementException;
 use Throwable;
@@ -17,9 +19,9 @@ use Throwable;
  * @template-covariant TResult
  * @template-covariant TError
  *
- * @implements Equable<Result<mixed, mixed>>
+ * @implements Hashable<Result<mixed, mixed>>
  */
-final readonly class Result implements Equable
+final readonly class Result implements Hashable
 {
     /**
      * @param TResult|null $result Null on failure
@@ -123,6 +125,16 @@ final readonly class Result implements Equable
             && $this->success === $other->success
             && Values::equals($this->result, $other->result)
             && Values::equals($this->error, $other->error);
+    }
+
+    /**
+     * Returns a hash of the outcome and its result or error, made with {@see Values::hash()}.
+     *
+     * @throws UnhashableException when the result or error is equable but not hashable
+     */
+    public function hash(): int|string
+    {
+        return Values::hash([$this->success, $this->result, $this->error]);
     }
 
     /**

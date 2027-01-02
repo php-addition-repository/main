@@ -95,3 +95,7 @@ var_dump($one->equals(Optional::fromNullable('1')));  // => bool(false)
 var_dump($nobody->equals(Optional::empty()));         // => bool(true)
 var_dump($nobody->equals(null));                      // => bool(false)
 // #endregion equality
+
+// #region hash
+var_dump($one->hash() === Optional::fromNullable(1)->hash());  // => bool(true)
+// #endregion hash

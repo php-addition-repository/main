@@ -12,6 +12,7 @@ use IteratorAggregate;
 use IteratorIterator;
 use LogicException;
 use Par\Comparison\Equable;
+use Par\Comparison\Exception\UnhashableException;
 use Par\Comparison\Values;
 use Par\Types\Exception\NoSuchElementException;
 use Par\Types\Optional;
@@ -185,6 +186,25 @@ final class OptionalTest extends TestCase
         yield 'present and null' => [$one, null, false];
         yield 'empty and another equable' => [$empty, new Name('a'), false];
         yield 'present and its own value' => [Optional::fromNullable(new Name('a')), new Name('a'), false];
+    }
+
+    public function testEqualOptionalsHaveTheSameHash(): void
+    {
+        $date = '2026-01-01 12:00:00 UTC';
+
+        self::assertSame(Optional::empty()->hash(), Optional::fromNullable(null)->hash());
+        self::assertSame(
+            Optional::fromNullable(new DateTimeImmutable($date))->hash(),
+            Values::hash(Optional::fromNullable(new DateTimeImmutable($date))),
+        );
+        self::assertNotSame(Optional::fromNullable(1)->hash(), Optional::fromNullable('1')->hash());
+    }
+
+    public function testAnOptionalWithAnUnhashableValueHasNoHash(): void
+    {
+        $this->expectException(UnhashableException::class);
+
+        Optional::fromNullable(new Name('a'))->hash();
     }
 
     public function testMapTransformsTheValue(): void
