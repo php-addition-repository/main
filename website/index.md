@@ -25,7 +25,7 @@ features:
     link: /types/why-optional
     linkText: Why use Optional?
   - title: par/collections
-    details: Lists and sets that find their elements by value. Choose whether one can change, and let PHPStan check it. Not released yet.
+    details: Lists, sets and maps that find their elements by value. Choose whether one can change, and let PHPStan check it. Not released yet.
     link: /collections/
     linkText: Discover the collections
 ---

@@ -16,6 +16,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   `toMutable()`.
 - `Set`, `MutableSet` and `ImmutableSet` contracts for collections in which every element occurs once, with `HashSet` and
   `ImmutableHashSet`. They keep the order in which the elements were added.
-- `IndexOutOfBoundsException` and `EmptyCollectionException`, which extend PHP's `OutOfBoundsException`.
+- `Map`, `MutableMap` and `ImmutableMap` contracts for values that are found by a key of any type, with `HashMap`,
+  `ImmutableHashMap` and `Entry`. They keep the order in which the keys were added.
+- `IndexOutOfBoundsException`, `EmptyCollectionException` and `KeyNotFoundException`, which extend PHP's `OutOfBoundsException`.
 
 [Unreleased]: https://github.com/php-addition-repository/main/commits/main/packages/collections
