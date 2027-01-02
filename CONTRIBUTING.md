@@ -15,6 +15,9 @@ composer install
 The packages are in `packages/*`. The workspace installs them from there through a Composer path repository, so a change
 in one package is immediately available in the others.
 
+`par/collections` uses the [`ds` extension](https://github.com/php-ds/ext-ds). You do not need it to work on the code: the
+workspace installs the polyfill, which PHP uses when the extension is missing. CI tests both.
+
 ## Checks
 
 CI runs these checks for every pull request, on every supported PHP version:

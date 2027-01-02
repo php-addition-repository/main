@@ -24,4 +24,8 @@ features:
     details: Stop repeating null checks. Optional makes an absent value explicit, and Result also tells what went wrong, with full PHPStan support.
     link: /types/why-optional
     linkText: Why use Optional?
+  - title: par/collections
+    details: Lists that find their elements by value. Choose whether a list can change, and let PHPStan check it. Not released yet.
+    link: /collections/
+    linkText: Discover the collections
 ---

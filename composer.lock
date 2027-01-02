@@ -4,7 +4,7 @@
     "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
     "This file is @generated automatically"
   ],
-  "content-hash": "76d03661b45fc361fe98c72aaff41ab3",
+  "content-hash": "8b09c2b706a71ec418435342c771225e",
   "packages": [],
   "packages-dev": [
     {
@@ -690,12 +690,47 @@
       "time": "2026-09-13T18:51:52+00:00"
     },
     {
+      "name": "par/collections",
+      "version": "0.1.0",
+      "dist": {
+        "type": "path",
+        "url": "packages/collections",
+        "reference": "0776c19d274ec4d071519100bc3fb3676782a7ec"
+      },
+      "require": {
+        "ext-ds": "^2.0",
+        "par/comparison": "^0.2",
+        "php": "^8.3"
+      },
+      "suggest": {
+        "php-ds/php-ds": "Replaces ext-ds where the extension cannot be installed, but is slower for some operations"
+      },
+      "type": "library",
+      "autoload": {
+        "psr-4": {
+          "Par\\Collections\\": "src/"
+        }
+      },
+      "autoload-dev": {
+        "psr-4": {
+          "Par\\Collections\\Tests\\": "tests/"
+        }
+      },
+      "license": [
+        "MIT"
+      ],
+      "description": "Mutable and immutable collections for PHP that compare their elements by value.",
+      "transport-options": {
+        "relative": true
+      }
+    },
+    {
       "name": "par/comparison",
       "version": "0.2.0",
       "dist": {
         "type": "path",
         "url": "packages/comparison",
-        "reference": "6bf1e5293bd4663781480d98c2eea8704a4114d1"
+        "reference": "41ff4bdaa1a9cc65a00cb2d93c4242fdc00792f3"
       },
       "require": {
         "php": "^8.3"
@@ -725,7 +760,7 @@
       "dist": {
         "type": "path",
         "url": "packages/types",
-        "reference": "e811daa9e899f000b17b6d7a99702212a946fb2e"
+        "reference": "5ed5868765da68972bdb919964458a74098dcb06"
       },
       "require": {
         "par/comparison": "^0.2",
@@ -867,6 +902,65 @@
         "source": "https://github.com/phar-io/version/tree/3.2.1"
       },
       "time": "2022-02-21T01:04:05+00:00"
+    },
+    {
+      "name": "php-ds/php-ds",
+      "version": "v2.0.1",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/php-ds/polyfill.git",
+        "reference": "890702aa2b2e74b027a51800b3c1f58148124d14"
+      },
+      "dist": {
+        "type": "zip",
+        "url": "https://api.github.com/repos/php-ds/polyfill/zipball/890702aa2b2e74b027a51800b3c1f58148124d14",
+        "reference": "890702aa2b2e74b027a51800b3c1f58148124d14",
+        "shasum": ""
+      },
+      "require": {
+        "php": ">=8.2"
+      },
+      "provide": {
+        "ext-ds": "2.0.0"
+      },
+      "require-dev": {
+        "php-ds/tests": "@dev",
+        "phpunit/phpunit": "^11.0"
+      },
+      "suggest": {
+        "ext-ds": "to improve performance and reduce memory usage"
+      },
+      "type": "library",
+      "autoload": {
+        "files": [
+          "src/functions.php"
+        ],
+        "psr-4": {
+          "Ds\\": "src"
+        }
+      },
+      "notification-url": "https://packagist.org/downloads/",
+      "license": [
+        "MIT"
+      ],
+      "authors": [
+        {
+          "name": "Rudi Theunissen",
+          "email": "rudolf.theunissen@gmail.com"
+        }
+      ],
+      "description": "Specialized data structures as alternatives to the PHP array",
+      "keywords": [
+        "data structures",
+        "ds",
+        "php",
+        "polyfill"
+      ],
+      "support": {
+        "issues": "https://github.com/php-ds/polyfill/issues",
+        "source": "https://github.com/php-ds/polyfill/tree/v2.0.1"
+      },
+      "time": "2026-05-17T18:41:55+00:00"
     },
     {
       "name": "phpstan/phpstan",

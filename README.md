@@ -15,6 +15,8 @@ repository contains the source of all packages and of their documentation.
 The packages require PHP 8.3 or a newer 8.x release. Each one has its own version and changelog:
 [`par/comparison`](packages/comparison/CHANGELOG.md), [`par/types`](packages/types/CHANGELOG.md).
 
+[`par/collections`](packages/collections/README.md), with mutable and immutable lists, is not released yet.
+
 ## Contributing
 
 Questions, bug reports and ideas are welcome as [issues](https://github.com/php-addition-repository/main/issues). See

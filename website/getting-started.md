@@ -20,6 +20,8 @@ as `Par\Types`.
 
 `par/types` uses `par/comparison` for equality, so Composer installs that package with it.
 
+[`par/collections`](/collections/), with mutable and immutable lists, is not released yet.
+
 ## A first example
 
 <<< @/examples/getting-started.php#example
@@ -39,6 +41,7 @@ Changes are listed per package:
 
 - [Changelog of `par/comparison`](https://github.com/php-addition-repository/main/blob/main/packages/comparison/CHANGELOG.md)
 - [Changelog of `par/types`](https://github.com/php-addition-repository/main/blob/main/packages/types/CHANGELOG.md)
+- [Changelog of `par/collections`](https://github.com/php-addition-repository/main/blob/main/packages/collections/CHANGELOG.md)
 
 ## Questions and problems
 

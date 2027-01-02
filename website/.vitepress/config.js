@@ -28,6 +28,7 @@ export default defineConfig({
         items: [
           { text: 'par/comparison', link: '/comparison/' },
           { text: 'par/types', link: '/types/' },
+          { text: 'par/collections', link: '/collections/' },
         ],
       },
     ],
@@ -53,6 +54,14 @@ export default defineConfig({
           { text: 'Optional', link: '/types/optional' },
           { text: 'Why use Result?', link: '/types/why-result' },
           { text: 'Result', link: '/types/result' },
+        ].map(withPageBadge),
+      },
+      {
+        text: 'par/collections',
+        items: [
+          { text: 'Overview', link: '/collections/' },
+          { text: 'Mutable or immutable?', link: '/collections/mutability' },
+          { text: 'Sequences', link: '/collections/sequences' },
         ].map(withPageBadge),
       },
     ],
