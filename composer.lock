@@ -4,7 +4,7 @@
     "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
     "This file is @generated automatically"
   ],
-  "content-hash": "8b09c2b706a71ec418435342c771225e",
+  "content-hash": "19e3502d0c09a40ec14645fe16843b9d",
   "packages": [],
   "packages-dev": [
     {
@@ -695,7 +695,7 @@
       "dist": {
         "type": "path",
         "url": "packages/collections",
-        "reference": "0776c19d274ec4d071519100bc3fb3676782a7ec"
+        "reference": "494a2807195fa1bb64cf0e085b328704e98e939a"
       },
       "require": {
         "ext-ds": "^2.0",
@@ -730,7 +730,7 @@
       "dist": {
         "type": "path",
         "url": "packages/comparison",
-        "reference": "41ff4bdaa1a9cc65a00cb2d93c4242fdc00792f3"
+        "reference": "4ce03ae25840d8fe4e2a60934338abbb101f5eed"
       },
       "require": {
         "php": "^8.3"
@@ -755,12 +755,44 @@
       }
     },
     {
+      "name": "par/stream",
+      "version": "0.1.0",
+      "dist": {
+        "type": "path",
+        "url": "packages/stream",
+        "reference": "61e95bbbb2ef802d4098492cdab88d33c4e7a691"
+      },
+      "require": {
+        "par/comparison": "^0.2",
+        "par/types": "^0.3",
+        "php": "^8.3"
+      },
+      "type": "library",
+      "autoload": {
+        "psr-4": {
+          "Par\\Stream\\": "src/"
+        }
+      },
+      "autoload-dev": {
+        "psr-4": {
+          "Par\\Stream\\Tests\\": "tests/"
+        }
+      },
+      "license": [
+        "MIT"
+      ],
+      "description": "Lazy steps over arrays, collections and generators for PHP, in the style of Java's streams.",
+      "transport-options": {
+        "relative": true
+      }
+    },
+    {
       "name": "par/types",
       "version": "0.3.0",
       "dist": {
         "type": "path",
         "url": "packages/types",
-        "reference": "5ed5868765da68972bdb919964458a74098dcb06"
+        "reference": "df389d03cf08010471ef4da2d4067a4fb7982501"
       },
       "require": {
         "par/comparison": "^0.2",

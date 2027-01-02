@@ -13,6 +13,7 @@
     "friendsofphp/php-cs-fixer": "^3.0",
     "par/collections": "^0.1",
     "par/comparison": "^0.2",
+    "par/stream": "^0.1",
     "par/types": "^0.3",
     "php-ds/php-ds": "^2.0.1",
     "phpstan/phpstan": "^2.1",
@@ -23,6 +24,7 @@
       "Par\\Collections\\Tests\\": "packages/collections/tests/",
       "Par\\Comparison\\Tests\\": "packages/comparison/tests/",
       "Par\\Main\\Tests\\": "tests/",
+      "Par\\Stream\\Tests\\": "packages/stream/tests/",
       "Par\\Types\\Tests\\": "packages/types/tests/"
     }
   },
@@ -34,6 +36,7 @@
         "versions": {
           "par/collections": "0.1.0",
           "par/comparison": "0.2.0",
+          "par/stream": "0.1.0",
           "par/types": "0.3.0"
         }
       }
