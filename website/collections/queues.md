@@ -77,9 +77,12 @@ A `PriorityQueue` is made for adding elements and taking the first one. All meth
 
 ## Equality {since=unreleased}
 
-Two queues are equal when they have equal elements in the same order:
+Two queues are equal when they are of the same kind and have equal elements in the same order. An `ArrayDeque` is never
+equal to a `PriorityQueue`, because they put a new element in a different place:
 
 <<< @/examples/collections/queues.php#equality
+
+The comparators of two priority queues are not compared, only the order of the elements.
 
 ## Serializing {since=unreleased}
 

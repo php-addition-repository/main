@@ -45,6 +45,14 @@ final class PriorityQueueTest extends TestCase
         self::assertSame([3, 1], (clone $queue)->toArray());
     }
 
+    public function testEqualityLooksAtTheOrderOfRemoval(): void
+    {
+        $descending = PriorityQueue::from([1, 2], Comparators::integers()->reversed());
+
+        self::assertTrue(PriorityQueue::of(2, 1)->equals(PriorityQueue::of(1, 2)));
+        self::assertFalse(PriorityQueue::of(1, 2)->equals($descending));
+    }
+
     public function testDoesNotTakeOverTheComparatorOfAnotherQueue(): void
     {
         $descending = PriorityQueue::from([1, 2], Comparators::integers()->reversed());

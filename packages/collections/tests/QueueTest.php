@@ -217,14 +217,15 @@ final class QueueTest extends TestCase
      * @param class-string<ArrayDeque<mixed>|PriorityQueue<mixed>> $class
      */
     #[DataProvider('provideClasses')]
-    public function testEqualsAQueueWithEqualElementsInTheSameOrder(string $class): void
+    public function testEqualsAQueueOfTheSameKindWithEqualElementsInTheSameOrder(string $class): void
     {
         $queue = $class::of(1, 2);
 
-        self::assertTrue($queue->equals(ArrayDeque::of(1, 2)));
-        self::assertTrue($queue->equals(PriorityQueue::of(2, 1)));
-        self::assertFalse($queue->equals(ArrayDeque::of(2, 1)));
+        self::assertTrue($queue->equals($class::of(1, 2)));
+        self::assertFalse($queue->equals($class::of(1, 3)));
         self::assertFalse($queue->equals($class::of(1)));
+        self::assertSame($class === ArrayDeque::class, $queue->equals(ArrayDeque::of(1, 2)));
+        self::assertSame($class === PriorityQueue::class, $queue->equals(PriorityQueue::of(1, 2)));
         self::assertFalse($queue->equals(ArrayList::of(1, 2)));
         self::assertFalse(ArrayList::of(1, 2)->equals($queue));
         self::assertFalse($queue->equals(null));

@@ -24,6 +24,11 @@ final class ArrayDequeTest extends TestCase
         self::assertSame('b', $queue->removeFirst());
     }
 
+    public function testIsNotEqualWhenTheOrderDiffers(): void
+    {
+        self::assertFalse(ArrayDeque::of(1, 2)->equals(ArrayDeque::of(2, 1)));
+    }
+
     public function testCanBeUsedAsAStack(): void
     {
         $stack = ArrayDeque::of('a');

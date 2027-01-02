@@ -68,6 +68,7 @@ try {
 // #endregion empty
 
 // #region equality
-var_dump(ArrayDeque::of(1, 2)->equals(PriorityQueue::of(2, 1)));  // => bool(true)
-var_dump(ArrayDeque::of(1, 2)->equals(ArrayDeque::of(2, 1)));     // => bool(false)
+var_dump(ArrayDeque::of(1, 2)->equals(ArrayDeque::of(2, 1)));        // => bool(false)
+var_dump(PriorityQueue::of(1, 2)->equals(PriorityQueue::of(2, 1)));  // => bool(true)
+var_dump(ArrayDeque::of(1, 2)->equals(PriorityQueue::of(1, 2)));     // => bool(false)
 // #endregion equality

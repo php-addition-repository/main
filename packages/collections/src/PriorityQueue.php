@@ -161,9 +161,12 @@ final class PriorityQueue implements Queue
         yield from $this->toArray();
     }
 
+    /**
+     * Compares the elements and their order, but not the comparators.
+     */
     public function equals(?Equable $other): bool
     {
-        return $other instanceof Queue && $this->toImmutable()->equals($other->toImmutable());
+        return $other instanceof self && $this->toImmutable()->equals($other->toImmutable());
     }
 
     /**

@@ -9,8 +9,9 @@ use Par\Collections\Exception\EmptyCollectionException;
 /**
  * A collection from which elements are taken one by one. The implementation decides which element is the first.
  *
- * The elements are read in the order in which they would be removed. Two queues are equal when they have equal elements in
- * the same order.
+ * The elements are read in the order in which they would be removed. Two queues are equal when they are of the same kind
+ * and have equal elements in the same order. Queues of different kinds are never equal, because they order new elements
+ * differently.
  *
  * @template E
  *

@@ -118,7 +118,7 @@ final class ArrayDeque implements Deque
 
     public function equals(?Equable $other): bool
     {
-        return $other instanceof Queue && $this->elements->equals($other->toImmutable());
+        return $other instanceof self && $this->elements->equals($other->elements);
     }
 
     public function add(mixed $element): bool
