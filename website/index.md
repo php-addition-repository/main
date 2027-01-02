@@ -28,4 +28,8 @@ features:
     details: Lists, sets and maps that find their elements by value. Choose whether one can change, and let PHPStan check it. Not released yet.
     link: /collections/
     linkText: Discover the collections
+  - title: par/stream
+    details: Filter, map and sort elements one at a time, and read no more of them than you need. Not released yet.
+    link: /stream/
+    linkText: Discover streams
 ---

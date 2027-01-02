@@ -29,6 +29,7 @@ export default defineConfig({
           { text: 'par/comparison', link: '/comparison/' },
           { text: 'par/types', link: '/types/' },
           { text: 'par/collections', link: '/collections/' },
+          { text: 'par/stream', link: '/stream/' },
         ],
       },
     ],
@@ -64,6 +65,14 @@ export default defineConfig({
           { text: 'Sequences', link: '/collections/sequences' },
           { text: 'Sets', link: '/collections/sets' },
           { text: 'Maps', link: '/collections/maps' },
+        ].map(withPageBadge),
+      },
+      {
+        text: 'par/stream',
+        items: [
+          { text: 'Overview', link: '/stream/' },
+          { text: 'How streams work', link: '/stream/how-streams-work' },
+          { text: 'Steps and results', link: '/stream/methods' },
         ].map(withPageBadge),
       },
     ],

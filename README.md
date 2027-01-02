@@ -16,6 +16,7 @@ The packages require PHP 8.3 or a newer 8.x release. Each one has its own versio
 [`par/comparison`](packages/comparison/CHANGELOG.md), [`par/types`](packages/types/CHANGELOG.md).
 
 [`par/collections`](packages/collections/README.md), with mutable and immutable lists, sets and maps, is not released yet.
+Neither is [`par/stream`](packages/stream/README.md), with lazy steps over arrays, collections and generators.
 
 ## Contributing
 
