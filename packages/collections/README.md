@@ -16,8 +16,10 @@ Where you cannot install the extension, add its polyfill. It is much slower for 
 hundred elements, and for some operations on large lists:
 
 ```sh
-composer require par/collections php-ds/php-ds
+composer require par/collections php-ds/php-ds --ignore-platform-req=ext-ds
 ```
+
+Only this command needs the option, because Composer does not yet see that the polyfill replaces the extension.
 
 ## Example
 
