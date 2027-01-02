@@ -1,10 +1,10 @@
 # par/collections
 
-Lists that find their elements by value, in the style of Java's collections. For every kind of collection there is a
-[mutable and an immutable](./mutability) version.
+Lists and sets that find their elements by value, in the style of Java's collections. For every kind of collection there is
+a [mutable and an immutable](./mutability) version.
 
 ::: warning Not released yet
-This package cannot be installed yet. Sets and maps will be added later.
+This package cannot be installed yet. Maps will be added later.
 :::
 
 ## Installation
@@ -16,7 +16,8 @@ composer require par/collections
 This also installs [`par/comparison`](/comparison/), which decides whether elements are equal.
 
 The package needs version 2 of the [`ds` extension](https://github.com/php-ds/ext-ds). Where you cannot install the
-extension, add its polyfill. Some operations are slower with it, such as removing the first element of a large list:
+extension, add its polyfill. It is much slower for sets with more than a few hundred elements, and for some operations on
+large lists, such as removing the first element:
 
 ```sh
 composer require par/collections php-ds/php-ds
@@ -29,6 +30,8 @@ composer require par/collections php-ds/php-ds
 | `Collection` | `MutableCollection` | `ImmutableCollection` | Contracts that all collections share |
 | [`Sequence`](./sequences) <Since page="collections/sequences" /> | `MutableSequence` | `ImmutableSequence` | Contracts for elements with an index |
 | | [`ArrayList`](./sequences) | [`ImmutableArrayList`](./sequences) | The classes that you create |
+| [`Set`](./sets) <Since page="collections/sets" /> | `MutableSet` | `ImmutableSet` | Contracts for elements that occur once |
+| | [`HashSet`](./sets) | [`ImmutableHashSet`](./sets) | The classes that you create |
 
 All types are in the `Par\Collections` namespace. The exceptions are in `Par\Collections\Exception`:
 
