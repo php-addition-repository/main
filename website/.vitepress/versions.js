@@ -15,26 +15,19 @@ export function parseChangelog(changelog) {
   }
 }
 
-/** Returns whether the version is released. Throws when that is impossible according to the changelog. */
+/** Returns whether the version is released. Throws when the label cannot be right according to the changelog. */
 export function isReleased(version, { released, hasUnreleasedChanges }) {
-  if (!new RegExp(`^${number}$`).test(version)) {
-    throw new Error(`"${version}" is not a version such as 0.1.0.`)
+  if (version === 'unreleased') {
+    if (!hasUnreleasedChanges) {
+      throw new Error('A feature is labelled as unreleased, but the changelog has no unreleased changes.')
+    }
+    return false
   }
-  if (released.includes(version)) {
-    return true
-  }
-  if (released.some((other) => compare(other, version) > 0)) {
-    throw new Error(`Version ${version} is not in the changelog, which already has a newer version.`)
-  }
-  if (!hasUnreleasedChanges) {
-    throw new Error(`Version ${version} is not in the changelog, which has no unreleased changes either.`)
+  if (!released.includes(version)) {
+    throw new Error(`Version ${version} is not in the changelog. Use {since=unreleased} until the release.`)
   }
 
-  return false
-}
-
-function compare(a, b) {
-  return a.localeCompare(b, 'en', { numeric: true })
+  return true
 }
 
 /** Returns the HTML of the label for a version of a package. */
@@ -50,7 +43,7 @@ export function badge(packageName, version) {
 export function pageBadge(page) {
   const version = readFileSync(join(website, `${page}.md`), 'utf8').match(/^# .*\{since=(\S+)\}$/m)?.[1]
   if (version === undefined) {
-    throw new Error(`The title of ${page}.md has no version. Add one, such as {since=0.1.0}.`)
+    throw new Error(`The title of ${page}.md has no version. Add one, such as {since=unreleased}.`)
   }
 
   return badge(page.split('/')[0], version)
@@ -92,7 +85,7 @@ export function versionLabels(md) {
         if (heading.tag !== 'h1' && file.startsWith('why-')) {
           return
         }
-        throw new Error(`"${title.content}" in ${env.relativePath} has no version. Add one, such as {since=0.1.0}.`)
+        throw new Error(`"${title.content}" in ${env.relativePath} has no version. Add one, such as {since=unreleased}.`)
       }
 
       heading.attrs = heading.attrs.filter(([name]) => name !== 'since')

@@ -1,0 +1,118 @@
+#!/usr/bin/env php
+<?php
+
+// Prepares the files of this repository for a release. See docs/releasing.md.
+
+declare(strict_types=1);
+
+const REPOSITORY = 'https://github.com/php-addition-repository/main';
+
+function fail(string $message): never
+{
+    fwrite(STDERR, "prepare-release: $message\n");
+    exit(1);
+}
+
+function read(string $file): string
+{
+    $contents = is_file($file) ? file_get_contents($file) : false;
+
+    return $contents === false ? fail("cannot read $file; run this from the root of the repository") : $contents;
+}
+
+/**
+ * Replaces the only match of a pattern, and keeps the formatting of the rest of the file.
+ */
+function replaceOne(string $pattern, string $replacement, string $contents, string $description): string
+{
+    $result = preg_replace($pattern, $replacement, $contents, -1, $count);
+
+    return $result === null || $count !== 1 ? fail("expected $description once, but found it $count times") : $result;
+}
+
+if ($argc !== 3) {
+    fwrite(STDERR, "Usage: bin/prepare-release <package> <version>\n");
+    exit(2);
+}
+[, $package, $version] = $argv;
+
+if (preg_match('/^[a-z][a-z0-9-]*$/D', $package) !== 1 || !is_file("packages/$package/composer.json")) {
+    fail("unknown package: $package");
+}
+if (preg_match('/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/D', $version, $numbers) !== 1) {
+    fail("$version is not a version such as 1.2.3; prepare a prerelease by hand");
+}
+
+$changelogFile = "packages/$package/CHANGELOG.md";
+$changelog = read($changelogFile);
+
+if (preg_match('/^## \[Unreleased\]$(.*?)(?=^## |^\[|\z)/ms', $changelog, $unreleased) !== 1) {
+    fail("$changelogFile has no Unreleased section");
+}
+if (preg_match('/^- /m', $unreleased[1]) !== 1) {
+    fail("$changelogFile has no unreleased changes");
+}
+preg_match_all('/^## \[(\d+\.\d+\.\d+)[^\]]*\] - /m', $changelog, $released);
+foreach ($released[1] as $other) {
+    if (version_compare($version, $other, '<=')) {
+        fail("$version is not newer than $other, which is already in $changelogFile");
+    }
+}
+
+$date = date('Y-m-d');
+$changelog = replaceOne(
+    '/^## \[Unreleased\]$/m',
+    "## [Unreleased]\n\n## [$version] - $date",
+    $changelog,
+    "the Unreleased section in $changelogFile"
+);
+$files[$changelogFile] = replaceOne(
+    '/^\[Unreleased\]: .*$/m',
+    sprintf("[Unreleased]: %s/compare/%s/v%s...main\n", REPOSITORY, $package, $version)
+        . sprintf('[%1$s]: %2$s/tree/%3$s/v%1$s/packages/%3$s', $version, REPOSITORY, $package),
+    $changelog,
+    "the Unreleased link in $changelogFile"
+);
+
+$composer = replaceOne(
+    "~(\"par/$package\": \")\\d+\\.\\d+\\.\\d+\"~",
+    "\${1}$version\"",
+    read('composer.json'),
+    "the version of par/$package in composer.json"
+);
+$files['composer.json'] = replaceOne(
+    "~(\"par/$package\": \")\\^[^\"]+\"~",
+    "\${1}^$numbers[1].$numbers[2]\"",
+    $composer,
+    "the constraint of par/$package in composer.json"
+);
+
+foreach (glob("website/$package/*.md") ?: [] as $page) {
+    $contents = read($page);
+    $labelled = str_replace('{since=unreleased}', "{since=$version}", $contents);
+    if ($labelled !== $contents) {
+        $files[$page] = $labelled;
+    }
+}
+
+$originals = ['composer.lock' => read('composer.lock')];
+foreach ($files as $file => $contents) {
+    $originals[$file] = read($file);
+    file_put_contents($file, $contents);
+}
+
+passthru("composer update 'par/*' --no-interaction --no-progress 2>&1", $exitCode);
+if ($exitCode !== 0) {
+    foreach ($originals as $file => $contents) {
+        file_put_contents($file, $contents);
+    }
+    fail(
+        "Composer cannot install par/$package $version, so nothing was changed. When another package does not allow this "
+        . 'version yet, first widen the constraint in its composer.json'
+    );
+}
+
+echo "\nPrepared par/$package $version:\n";
+foreach ([...array_keys($files), 'composer.lock'] as $file) {
+    echo "  $file\n";
+}

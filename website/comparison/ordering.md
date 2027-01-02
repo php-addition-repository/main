@@ -29,7 +29,7 @@ The backing values are the ones that PHP's sort functions expect, so you can sor
 
 A [`Comparator`](./sorting) does this for you, and can also sort by something else than the order of the object itself.
 
-### Inverting an order {since=0.2.0}
+### Inverting an order {since=unreleased}
 
 `Order::invert()` swaps `Lesser` and `Greater`, and leaves `Equal` as it is:
 
