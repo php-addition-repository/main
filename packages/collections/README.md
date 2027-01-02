@@ -52,6 +52,8 @@ $meetings->get(new DateTimeImmutable('2027-01-04'));  // 'Planning'
   `ImmutableArrayList`
 - [Sets](https://php-addition-repository.github.io/main/collections/sets) with `HashSet` and `ImmutableHashSet`
 - [Maps](https://php-addition-repository.github.io/main/collections/maps) with `HashMap` and `ImmutableHashMap`
+- [Sorted sets and maps](https://php-addition-repository.github.io/main/collections/sorted) with `ArraySortedSet`,
+  `ArraySortedMap` and their immutable versions
 - [Queues](https://php-addition-repository.github.io/main/collections/queues) with `ArrayDeque` and `PriorityQueue`
 - [Streams](https://php-addition-repository.github.io/main/collections/streams) to filter, map and sort in steps
 - [Changelog](CHANGELOG.md)

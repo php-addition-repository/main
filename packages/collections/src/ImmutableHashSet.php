@@ -6,12 +6,6 @@ namespace Par\Collections;
 
 use Par\Comparison\Values;
 
-use function array_map;
-use function is_int;
-use function sort;
-
-use const SORT_STRING;
-
 /**
  * A set that always has the same elements, in the order in which they were added.
  *
@@ -126,14 +120,6 @@ final class ImmutableHashSet extends AbstractSet implements ImmutableSet
      */
     public function hash(): int|string
     {
-        // The prefix keeps 1 apart from '1' while sorting as text.
-        $hashes = array_map(static function (mixed $element): string {
-            $hash = Values::hash($element);
-
-            return (is_int($hash) ? 'i' : 's') . $hash;
-        }, $this->toArray());
-        sort($hashes, SORT_STRING);
-
-        return Values::hash($hashes);
+        return UnorderedHash::of($this);
     }
 }

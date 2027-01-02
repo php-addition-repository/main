@@ -7,6 +7,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- `SortedSet` and `SortedMap` contracts, with mutable and immutable versions, for sets and maps that stay in the order of a
+  comparator. They find the nearest element with `lower()`, `floor()`, `ceiling()` and `higher()`, and return ranges.
+- `ArraySortedSet`, `ArraySortedMap`, `ImmutableArraySortedSet` and `ImmutableArraySortedMap`, which implement them.
+
+### Changed
+
+- The package requires `par/types`, for the `Optional` that sorted sets and maps return.
+- `ImmutableHashMap::hash()` returns another value than before. Do not compare it with a hash that an earlier version
+  returned.
+
 ## [0.1.0] - 2027-01-02
 
 ### Added

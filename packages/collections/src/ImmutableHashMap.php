@@ -10,9 +10,6 @@ use Par\Comparison\Exception\UnhashableException;
 use Par\Comparison\Values;
 
 use function func_get_args;
-use function sort;
-
-use const SORT_STRING;
 
 /**
  * A map that always has the same entries, in the order in which the keys were added.
@@ -188,12 +185,6 @@ final class ImmutableHashMap extends AbstractMap implements ImmutableMap
      */
     public function hash(): int|string
     {
-        $hashes = [];
-        foreach ($this->eachEntry() as $entry) {
-            $hashes[] = (string) $entry->hash();
-        }
-        sort($hashes, SORT_STRING);
-
-        return Values::hash($hashes);
+        return UnorderedHash::of($this->eachEntry());
     }
 }

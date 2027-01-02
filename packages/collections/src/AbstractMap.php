@@ -10,12 +10,11 @@ use Iterator;
 use Par\Collections\Exception\DuplicateKeyException;
 use Par\Collections\Exception\KeyNotFoundException;
 use Par\Comparison\Equable;
+use Par\Comparison\Exception\UnhashableException;
 use Par\Comparison\Values;
 
 use function count;
 use function extension_loaded;
-use function in_array;
-use function sprintf;
 
 /**
  * The part that the mutable and immutable map share.
@@ -33,8 +32,6 @@ use function sprintf;
  */
 abstract class AbstractMap implements Map
 {
-    private const MAX_PAIRS = 4;
-
     /**
      * @param DsMap<mixed, mixed> $entries
      */
@@ -124,11 +121,16 @@ abstract class AbstractMap implements Map
             return false;
         }
 
-        foreach ($other as $key => $otherValue) {
-            $value = $this->entries->get(HashKey::wrap($key), Missing::Value);
-            if ($value === Missing::Value || !Values::equals($value, $otherValue)) {
-                return false;
+        try {
+            foreach ($other as $key => $otherValue) {
+                $value = $this->entries->get(HashKey::wrap($key), Missing::Value);
+                if ($value === Missing::Value || !Values::equals($value, $otherValue)) {
+                    return false;
+                }
             }
+        } catch (UnhashableException) {
+            // A sorted map can have a key without a hash, which cannot be in this map.
+            return false;
         }
 
         return true;
@@ -187,23 +189,7 @@ abstract class AbstractMap implements Map
      */
     final protected static function pairs(array $arguments): DsMap
     {
-        $count = count($arguments);
-        // A named argument can leave a gap, which then has the default.
-        if ($count % 2 !== 0 || in_array(Missing::Value, $arguments, true)) {
-            throw new ArgumentCountError('Every key needs a value');
-        }
-        if ($count > 2 * self::MAX_PAIRS) {
-            throw new ArgumentCountError(
-                sprintf('Unable to create a map from more than %d pairs, use ofEntries() or from()', self::MAX_PAIRS)
-            );
-        }
-
-        $entries = new DsMap();
-        for ($index = 0; $index < $count; $index += 2) {
-            self::storeNew($entries, $arguments[$index], $arguments[$index + 1]);
-        }
-
-        return $entries;
+        return self::entriesOf(Pairs::toEntries($arguments));
     }
 
     /**

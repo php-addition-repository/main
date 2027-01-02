@@ -9,8 +9,9 @@ have a [mutable and an immutable](./mutability) version.
 composer require par/collections
 ```
 
-This also installs [`par/comparison`](/comparison/), which decides whether elements are equal, and
-[`par/stream`](/stream/), to go over the elements in [steps](./streams).
+This also installs [`par/comparison`](/comparison/), which decides whether elements are equal,
+[`par/stream`](/stream/), to go over the elements in [steps](./streams), and [`par/types`](/types/), for the `Optional`
+that [sorted sets and maps](./sorted#nearest-elements) return.
 
 The package needs version 2 of the [`ds` extension](https://github.com/php-ds/ext-ds). Where you cannot install the
 extension, add its polyfill. It is much slower for sets and maps with more than a few hundred elements, and for some
@@ -33,6 +34,8 @@ Only this command needs the option, because Composer does not yet see that the p
 | | [`HashSet`](./sets) | [`ImmutableHashSet`](./sets) | The classes that you create |
 | [`Map`](./maps) <Since page="collections/maps" /> | `MutableMap` | `ImmutableMap` | Contracts for values with a key |
 | | [`HashMap`](./maps) | [`ImmutableHashMap`](./maps) | The classes that you create |
+| [`SortedSet`](./sorted), `SortedMap` <Since page="collections/sorted" /> | `MutableSortedSet`, `MutableSortedMap` | `ImmutableSortedSet`, `ImmutableSortedMap` | Contracts for sets and maps that stay in order |
+| | [`ArraySortedSet`](./sorted), [`ArraySortedMap`](./sorted#sorted-maps) | [`ImmutableArraySortedSet`](./sorted), [`ImmutableArraySortedMap`](./sorted#sorted-maps) | The classes that you create |
 | | [`Queue`](./queues), `Deque` <Since page="collections/queues" /> | | Contracts for taking elements one by one |
 | | [`ArrayDeque`](./queues#arraydeque), [`PriorityQueue`](./queues#priorityqueue) | | The classes that you create |
 
