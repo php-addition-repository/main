@@ -7,6 +7,7 @@ namespace Par\Collections;
 use Ds\Set as DsSet;
 use Iterator;
 use Par\Comparison\Equable;
+use Par\Stream\Stream;
 
 use function array_map;
 use function count;
@@ -79,6 +80,14 @@ abstract class AbstractSet implements Set
     public function count(): int
     {
         return count($this->keys);
+    }
+
+    /**
+     * @return Stream<E>
+     */
+    public function stream(): Stream
+    {
+        return Stream::from($this);
     }
 
     public function toArray(): array

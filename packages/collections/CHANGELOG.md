@@ -18,6 +18,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   `ImmutableHashSet`. They keep the order in which the elements were added.
 - `Map`, `MutableMap` and `ImmutableMap` contracts for values that are found by a key of any type, with `HashMap`,
   `ImmutableHashMap` and `Entry`. They keep the order in which the keys were added.
-- `IndexOutOfBoundsException`, `EmptyCollectionException` and `KeyNotFoundException`, which extend PHP's `OutOfBoundsException`.
+- `stream()` on every collection, which starts a `Stream` of `par/stream` with its elements.
+- `IndexOutOfBoundsException`, `EmptyCollectionException` and `KeyNotFoundException`, which extend PHP's
+  `OutOfBoundsException`.
 
 [Unreleased]: https://github.com/php-addition-repository/main/commits/main/packages/collections

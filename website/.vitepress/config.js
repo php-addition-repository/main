@@ -65,6 +65,7 @@ export default defineConfig({
           { text: 'Sequences', link: '/collections/sequences' },
           { text: 'Sets', link: '/collections/sets' },
           { text: 'Maps', link: '/collections/maps' },
+          { text: 'Streams', link: '/collections/streams' },
         ].map(withPageBadge),
       },
       {

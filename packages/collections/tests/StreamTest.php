@@ -1,0 +1,75 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Par\Collections\Tests;
+
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+use Par\Collections\AbstractSequence;
+use Par\Collections\AbstractSet;
+use Par\Collections\ArrayList;
+use Par\Collections\Collection;
+use Par\Collections\HashSet;
+use Par\Collections\ImmutableArrayList;
+use Par\Collections\ImmutableHashSet;
+use Par\Collections\MutableCollection;
+
+#[CoversClass(AbstractSequence::class)]
+#[CoversClass(AbstractSet::class)]
+final class StreamTest extends TestCase
+{
+    /**
+     * @param Collection<Word> $collection
+     */
+    #[DataProvider('provideCollections')]
+    public function testEveryCallStartsANewStreamOfTheElements(Collection $collection): void
+    {
+        $text = static fn (Word $word): string => $word->text;
+
+        self::assertSame(2, $collection->stream()->count());
+        self::assertSame(['a', 'b'], $collection->stream()->map($text)->toArray());
+    }
+
+    /**
+     * @return iterable<string, array{Collection<Word>}>
+     */
+    public static function provideCollections(): iterable
+    {
+        $words = [new Word('a'), new Word('b')];
+
+        yield 'ArrayList' => [ArrayList::from($words)];
+        yield 'ImmutableArrayList' => [ImmutableArrayList::from($words)];
+        yield 'HashSet' => [HashSet::from($words)];
+        yield 'ImmutableHashSet' => [ImmutableHashSet::from($words)];
+    }
+
+    /**
+     * @param MutableCollection<int> $collection
+     */
+    #[DataProvider('provideMutableCollections')]
+    public function testReadsTheCollectionWhenTheResultIsRequested(MutableCollection $collection): void
+    {
+        $seen = [];
+        $stream = $collection->stream();
+        $collection->add(3);
+
+        foreach ($stream as $element) {
+            $seen[] = $element;
+            $collection->add($element + 10);
+        }
+
+        self::assertSame([1, 2, 3], $seen);
+        self::assertCount(6, $collection);
+    }
+
+    /**
+     * @return iterable<string, array{MutableCollection<int>}>
+     */
+    public static function provideMutableCollections(): iterable
+    {
+        yield 'ArrayList' => [ArrayList::of(1, 2)];
+        yield 'HashSet' => [HashSet::of(1, 2)];
+    }
+}

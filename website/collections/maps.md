@@ -63,6 +63,9 @@ The rules are the same as for the [elements of a set](./sets#your-own-objects): 
 Each one is a separate copy. In Java, removing a key from `keySet()` also removes it from the map, but not here. The copies
 of a `HashMap` can change, and those of an `ImmutableHashMap` cannot.
 
+A map has no `stream()` itself. Start a [stream](./streams) from one of these copies, such as with
+`$ports->entries()->stream()`.
+
 ## Changing a HashMap {since=unreleased}
 
 <<< @/examples/collections/maps.php#change
