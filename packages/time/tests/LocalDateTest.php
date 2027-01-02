@@ -52,6 +52,35 @@ final class LocalDateTest extends TestCase
         yield [10000, 1, 1, 'The year 10000 is not between 1 and 9999'];
     }
 
+    public function testCreatesADateFromTheDayOfTheYear(): void
+    {
+        self::assertSame('2027-01-01', LocalDate::ofYearDay(2027, 1)->toString());
+        self::assertSame('2027-03-01', LocalDate::ofYearDay(2027, 60)->toString());
+        self::assertSame('2028-02-29', LocalDate::ofYearDay(2028, 60)->toString());
+        self::assertSame('2027-12-31', LocalDate::ofYearDay(2027, 365)->toString());
+        self::assertSame('9999-12-31', LocalDate::ofYearDay(9999, 365)->toString());
+        self::assertSame('2028-12-31', LocalDate::ofYearDay(2028, 366)->toString());
+    }
+
+    #[DataProvider('invalidDaysOfTheYear')]
+    public function testRejectsADayThatTheYearDoesNotHave(int $year, int $dayOfYear, string $message): void
+    {
+        $this->expectExceptionObject(new InvalidDateException($message));
+
+        LocalDate::ofYearDay($year, $dayOfYear);
+    }
+
+    /**
+     * @return iterable<array{int, int, string}>
+     */
+    public static function invalidDaysOfTheYear(): iterable
+    {
+        yield [2027, 0, 'Day 0 of the year 2027 is not between 1 and 365'];
+        yield [2027, 366, 'Day 366 of the year 2027 is not between 1 and 365'];
+        yield [2028, 367, 'Day 367 of the year 2028 is not between 1 and 366'];
+        yield [0, 1, 'The year 0 is not between 1 and 9999'];
+    }
+
     #[DataProvider('invalidTexts')]
     public function testRejectsInvalidText(string $text): void
     {
@@ -107,6 +136,7 @@ final class LocalDateTest extends TestCase
             self::assertSame($expected->format('Y-m-d'), $date->toString());
             self::assertSame((int) $expected->format('N'), $date->getDayOfWeek()->value);
             self::assertSame((int) $expected->format('z') + 1, $date->getDayOfYear());
+            self::assertTrue($date->equals(LocalDate::ofYearDay($date->getYear(), $date->getDayOfYear())));
             self::assertSame($days, $first->daysUntil($date));
             self::assertSame(-$days, $date->daysUntil($first));
         }

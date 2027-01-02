@@ -29,6 +29,11 @@ final class InvalidDateException extends InvalidArgumentException
         return new self(sprintf('Day %d does not exist in %s', $day, $yearMonth->toString()));
     }
 
+    public static function fromDayOfYear(int $year, int $dayOfYear, int $length): self
+    {
+        return new self(sprintf('Day %d of the year %d is not between 1 and %d', $dayOfYear, $year, $length));
+    }
+
     /**
      * @param string $format the expected format, such as "YYYY-MM-DD"
      */

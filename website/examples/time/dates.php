@@ -23,9 +23,11 @@ echo $overflow->format('Y-m-d'), "\n";  // => 2027-03-03
 // #region create
 $date = LocalDate::of(2027, 1, 31);
 $parsed = LocalDate::parse('2027-01-31');
+$fromYearDay = LocalDate::ofYearDay(2027, 31);
 $converted = LocalDate::fromNative(new DateTimeImmutable('2027-01-31 15:30'));
 
-var_dump($date->equals($parsed) && $date->equals($converted));  // => bool(true)
+echo implode(', ', [$date, $parsed, $fromYearDay, $converted]), "\n";
+// => 2027-01-31, 2027-01-31, 2027-01-31, 2027-01-31
 // #endregion create
 
 // #region invalid

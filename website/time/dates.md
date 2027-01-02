@@ -9,6 +9,7 @@ A `LocalDate` is a date without a time or timezone. It never changes: every calc
 | Method | Creates a date from |
 |---|---|
 | `of($year, $month, $day)` | numbers. The month can also be a [`Month`](./months-and-years#month-and-dayofweek) |
+| `ofYearDay($year, $dayOfYear)` | the number of the day in the year, where 1 January is 1 |
 | `parse($text)` | ISO 8601 text, such as `2027-01-31` |
 | `fromNative($dateTime)` | a `DateTimeInterface`, as it shows the date in its own timezone |
 | `now($clock)` | [a clock](./clocks) |

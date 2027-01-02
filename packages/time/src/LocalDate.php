@@ -55,6 +55,22 @@ final readonly class LocalDate implements Comparable, Hashable, JsonSerializable
     }
 
     /**
+     * @param int $dayOfYear the number of the day in the year, where 1 January is 1
+     *
+     * @throws InvalidDateException when the year does not have that day, or is not between 1 and 9999
+     */
+    public static function ofYearDay(int $year, int $dayOfYear): self
+    {
+        $length = Year::of($year)->length();
+
+        if ($dayOfYear < 1 || $dayOfYear > $length) {
+            throw InvalidDateException::fromDayOfYear($year, $dayOfYear, $length);
+        }
+
+        return self::of($year, Month::JANUARY, 1)->plusDays($dayOfYear - 1);
+    }
+
+    /**
      * Reads a date in the format of ISO 8601, such as "2027-01-31".
      *
      * @throws InvalidDateException when the text has another format, or the date does not exist
