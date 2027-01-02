@@ -11,7 +11,7 @@ use function PHPStan\Testing\assertType;
 
 final readonly class Employee
 {
-    public function __construct(public string $name, public int $age)
+    public function __construct(public string $name, public int $age, public ?string $nickname)
     {
     }
 }
@@ -45,6 +45,13 @@ function comparatorTypes(array $employees, Employee $employee, Comparator $objec
     assertType('Par\Comparison\Comparator<Par\Comparison\Tests\Types\Employee>', $byCallback);
     assertType('Par\Comparison\Comparator<Par\Comparison\Tests\Types\Employee>', $byName->then($byAge));
     assertType('Par\Comparison\Comparator<Par\Comparison\Tests\Types\Employee>', $byName->then($byAge)->reversed());
+
+    $nullsLast = Comparators::nullsLast(Comparators::strings());
+    $byNickname = $nullsLast->using(fn (Employee $employee): ?string => $employee->nickname);
+
+    assertType('Par\Comparison\Comparator<string|Stringable|null>', $nullsLast);
+    assertType('Par\Comparison\Comparator<Par\Comparison\Tests\Types\Employee>', $byNickname);
+    assertType('Par\Comparison\Comparator<int|null>', Comparators::nullsFirst(Comparators::integers()));
 
     // A comparator for a wider type also compares employees.
     acceptsEmployeeComparator($objects);

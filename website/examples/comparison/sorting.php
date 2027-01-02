@@ -44,6 +44,22 @@ usort($files, Comparators::naturalOrder());
 echo implode(', ', $files), PHP_EOL;  // => IMG1, img2, img10
 // #endregion text
 
+// #region nulls
+$nullsLast = Comparators::nullsLast(Comparators::integers());
+$scores = [8, null, 10, 6];
+
+usort($scores, $nullsLast);
+echo json_encode($scores), PHP_EOL;  // => [6,8,10,null]
+// #endregion nulls
+
+// #region nulls-reversed
+usort($scores, $nullsLast->reversed());
+echo json_encode($scores), PHP_EOL;  // => [null,10,8,6]
+
+usort($scores, Comparators::nullsLast(Comparators::integers()->reversed()));
+echo json_encode($scores), PHP_EOL;  // => [10,8,6,null]
+// #endregion nulls-reversed
+
 // #region with
 $byLength = Comparators::with(fn (string $a, string $b): int => strlen($a) - strlen($b));
 

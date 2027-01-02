@@ -134,6 +134,38 @@ final class Comparators
     }
 
     /**
+     * Places null before all other values, which the given comparator compares. Two nulls have the same position.
+     *
+     * Reversing the result also moves null to the other side. Reverse the given comparator to prevent that.
+     *
+     * @template TValue
+     *
+     * @param Comparator<TValue> $comparator
+     *
+     * @return Comparator<TValue|null>
+     */
+    public static function nullsFirst(Comparator $comparator): Comparator
+    {
+        return self::withNulls(Order::Lesser, $comparator);
+    }
+
+    /**
+     * Places null after all other values, which the given comparator compares. Two nulls have the same position.
+     *
+     * Reversing the result also moves null to the other side. Reverse the given comparator to prevent that.
+     *
+     * @template TValue
+     *
+     * @param Comparator<TValue> $comparator
+     *
+     * @return Comparator<TValue|null>
+     */
+    public static function nullsLast(Comparator $comparator): Comparator
+    {
+        return self::withNulls(Order::Greater, $comparator);
+    }
+
+    /**
      * Determines whether the value comes before the other value.
      *
      * @template TValue
@@ -195,6 +227,26 @@ final class Comparators
     public static function comesAfterOrEquals(mixed $value, mixed $otherValue, ?Comparator $comparator = null): bool
     {
         return !self::comesBefore($value, $otherValue, $comparator);
+    }
+
+    /**
+     * @template TValue
+     *
+     * @param Order $nullOrder the order of null compared with any other value
+     * @param Comparator<TValue> $comparator
+     *
+     * @return Comparator<TValue|null>
+     */
+    private static function withNulls(Order $nullOrder, Comparator $comparator): Comparator
+    {
+        return new ClosureComparator(
+            static fn (mixed $value, mixed $otherValue): Order => match (true) {
+                $value === null && $otherValue === null => Order::Equal,
+                $value === null => $nullOrder,
+                $otherValue === null => $nullOrder->invert(),
+                default => $comparator->compare($value, $otherValue),
+            }
+        );
     }
 
     private static function compareNumbers(int|float $value, int|float $otherValue): int

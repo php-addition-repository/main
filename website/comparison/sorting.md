@@ -48,6 +48,18 @@ The closure returns an `Order`, or an integer like the callback of `usort()`:
 
 <<< @/examples/comparison/sorting.php#with
 
+## Values that may be null {since=0.2.0}
+
+Without more information, a comparator does not know where `null` belongs, and throws an
+[`IncomparableException`](#values-that-cannot-be-compared). Wrap it in `nullsFirst()` or `nullsLast()` to choose:
+
+<<< @/examples/comparison/sorting.php#nulls
+
+Two nulls have the same position, and the wrapped comparator compares all other values. `reversed()` also moves the nulls
+to the other side. To reverse only the other values, reverse the wrapped comparator:
+
+<<< @/examples/comparison/sorting.php#nulls-reversed
+
 ## Which value comes first? {since=0.2.0}
 
 <<< @/examples/comparison/sorting.php#position
@@ -67,8 +79,7 @@ mixed types:
 
 <<< @/examples/comparison/sorting.php#incomparable
 
-`values()` does accept an integer with a float. `null` has no position either, so choose one in the extractor, such as
-`fn (Member $member): string => $member->nickname ?? ''`.
+`values()` does accept an integer with a float. For `null`, use [`nullsFirst()` or `nullsLast()`](#values-that-may-be-null).
 
 ## Static analysis {since=0.2.0}
 

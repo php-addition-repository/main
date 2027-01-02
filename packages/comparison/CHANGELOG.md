@@ -13,6 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   passed to `usort()`, reversed with `reversed()`, combined with `then()`, and applied to a property with `using()`.
 - `Comparators` to create comparators without type coercion: `integers()`, `floats()`, `strings()`, `naturalOrder()`,
   `naturalCaseSensitiveOrder()`, `values()`, and `with()` for your own closure.
+- `Comparators::nullsFirst()` and `nullsLast()` to sort values that may be `null`.
 - `Comparators::comesBefore()`, `comesBeforeOrEquals()`, `comesAfter()` and `comesAfterOrEquals()` to test the order of
   two values.
 - `Order::invert()` to swap lesser and greater.

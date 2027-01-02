@@ -88,6 +88,16 @@ final class ComparatorsTest extends TestCase
             Order::Equal,
         ];
 
+        $nullsFirst = Comparators::nullsFirst(Comparators::integers());
+        $nullsLast = Comparators::nullsLast(Comparators::integers());
+
+        yield 'null first' => [$nullsFirst, null, -1, Order::Lesser];
+        yield 'null last' => [$nullsLast, null, -1, Order::Greater];
+        yield 'two nulls first' => [$nullsFirst, null, null, Order::Equal];
+        yield 'two nulls last' => [$nullsLast, null, null, Order::Equal];
+        yield 'no nulls, with nulls first' => [$nullsFirst, 1, 2, Order::Lesser];
+        yield 'no nulls, with nulls last' => [$nullsLast, 1, 2, Order::Lesser];
+
         yield 'callback with an order' => [Comparators::with(fn (): Order => Order::Equal), 1, 2, Order::Equal];
         yield 'callback with any integer' => [
             Comparators::with(fn (int $a, int $b): int => $a - $b),
@@ -134,6 +144,8 @@ final class ComparatorsTest extends TestCase
         yield 'booleans' => [Comparators::values(), true, false];
         yield 'arrays' => [Comparators::values(), [1], [2]];
         yield 'objects' => [Comparators::values(), new stdClass(), new ArrayObject()];
+        yield 'nulls first with an unsupported value' => [Comparators::nullsFirst(Comparators::integers()), 1, '1'];
+        yield 'nulls last with an unsupported value' => [Comparators::nullsLast(Comparators::integers()), 1, '1'];
         yield 'comparable and integer' => [Comparators::values(), new Rank(1), 1];
         yield 'incompatible comparables' => [Comparators::values(), new Rank(1), new Unranked()];
     }
@@ -196,6 +208,22 @@ final class ComparatorsTest extends TestCase
 
         // The original comparators are unchanged, and ties keep their original order.
         self::assertSame(['a2', 'a1', 'b1', 'b2'], self::sort($byLetter));
+    }
+
+    public function testSortingWithNulls(): void
+    {
+        $sort = static function (Comparator $comparator): array {
+            $items = [2, null, 3, 1, null];
+            usort($items, $comparator);
+
+            return $items;
+        };
+        $integers = Comparators::integers();
+
+        self::assertSame([null, null, 1, 2, 3], $sort(Comparators::nullsFirst($integers)));
+        self::assertSame([1, 2, 3, null, null], $sort(Comparators::nullsLast($integers)));
+        self::assertSame([3, 2, 1, null, null], $sort(Comparators::nullsLast($integers->reversed())));
+        self::assertSame([null, null, 3, 2, 1], $sort(Comparators::nullsLast($integers)->reversed()));
     }
 
     public function testComparatorsWorkWithTheSortFunctionsOfPhp(): void
