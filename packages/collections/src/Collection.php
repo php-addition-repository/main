@@ -8,6 +8,7 @@ use Countable;
 use IteratorAggregate;
 use Par\Comparison\Equable;
 use Par\Comparison\Values;
+use Par\Stream\Stream;
 
 /**
  * A group of elements that can be read.
@@ -43,6 +44,16 @@ interface Collection extends Countable, Equable, IteratorAggregate
      * Determines whether there are no elements.
      */
     public function isEmpty(): bool;
+
+    /**
+     * Returns a new stream of the elements, to filter, map or sort them in steps.
+     *
+     * The stream reads the collection when its result is requested, so elements that are added before that moment are
+     * included.
+     *
+     * @return Stream<E>
+     */
+    public function stream(): Stream;
 
     /**
      * Returns the elements as an array.

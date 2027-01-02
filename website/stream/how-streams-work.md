@@ -29,6 +29,8 @@ therefore gives the changed elements. An array does not, because PHP passes it b
 
 <<< @/examples/stream/how-streams-work.php#source
 
+The [collections of `par/collections`](/collections/streams) have a `stream()` method, which works the same way.
+
 ## Large files {since=unreleased}
 
 A generator as the source reads a file line by line. It can close the file in a `finally` block, which also runs when the

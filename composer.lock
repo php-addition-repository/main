@@ -695,11 +695,12 @@
       "dist": {
         "type": "path",
         "url": "packages/collections",
-        "reference": "c7c422edc2acd9a4fafd428e922e7a971cf6daf2"
+        "reference": "7ee2f4e134add19d7feaa279c111af81c255a2d5"
       },
       "require": {
         "ext-ds": "^2.0",
         "par/comparison": "^0.2",
+        "par/stream": "^0.1",
         "php": "^8.3"
       },
       "suggest": {

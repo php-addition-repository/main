@@ -6,7 +6,8 @@
   "require": {
     "php": "^8.3",
     "ext-ds": "^2.0",
-    "par/comparison": "^0.2"
+    "par/comparison": "^0.2",
+    "par/stream": "^0.1"
   },
   "suggest": {
     "php-ds/php-ds": "Replaces ext-ds where the extension cannot be installed, but is much slower for large sets"

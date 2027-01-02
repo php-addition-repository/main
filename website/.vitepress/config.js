@@ -64,6 +64,7 @@ export default defineConfig({
           { text: 'Mutable or immutable?', link: '/collections/mutability' },
           { text: 'Sequences', link: '/collections/sequences' },
           { text: 'Sets', link: '/collections/sets' },
+          { text: 'Streams', link: '/collections/streams' },
         ].map(withPageBadge),
       },
       {
