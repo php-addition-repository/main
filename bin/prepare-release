@@ -30,11 +30,12 @@ function replaceOne(string $pattern, string $replacement, string $contents, stri
     return $result === null || $count !== 1 ? fail("expected $description once, but found it $count times") : $result;
 }
 
-if ($argc !== 3) {
+$arguments = $_SERVER['argv'] ?? [];
+if (count($arguments) !== 3) {
     fwrite(STDERR, "Usage: bin/prepare-release <package> <version>\n");
     exit(2);
 }
-[, $package, $version] = $argv;
+[, $package, $version] = $arguments;
 
 if (preg_match('/^[a-z][a-z0-9-]*$/D', $package) !== 1 || !is_file("packages/$package/composer.json")) {
     fail("unknown package: $package");
