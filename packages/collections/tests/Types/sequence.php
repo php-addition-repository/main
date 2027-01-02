@@ -58,6 +58,8 @@ function sequenceTypes(
     assertType('string', $sequence->getFirst());
     assertType('int|null', $sequence->indexOf($integer));
     assertType('list<string>', $sequence->toArray());
+    assertType('Par\Stream\Stream<string>', $sequence->stream());
+    assertType('Par\Stream\Stream<DateTimeImmutable>', $dates->stream());
     assertType('Par\Collections\Sequence<string>', $sequence->reversed());
     foreach ($sequence as $index => $element) {
         assertType('int', $index);

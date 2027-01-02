@@ -10,6 +10,7 @@ use Par\Collections\Exception\EmptyCollectionException;
 use Par\Collections\Exception\IndexOutOfBoundsException;
 use Par\Comparison\Equable;
 use Par\Comparison\Values;
+use Par\Stream\Stream;
 
 use function array_values;
 use function count;
@@ -78,6 +79,14 @@ abstract class AbstractSequence implements Sequence
     public function count(): int
     {
         return count($this->elements);
+    }
+
+    /**
+     * @return Stream<E>
+     */
+    public function stream(): Stream
+    {
+        return Stream::from($this);
     }
 
     public function toArray(): array

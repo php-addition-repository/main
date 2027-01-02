@@ -13,7 +13,8 @@ This package cannot be installed yet. Maps will be added later.
 composer require par/collections
 ```
 
-This also installs [`par/comparison`](/comparison/), which decides whether elements are equal.
+This also installs [`par/comparison`](/comparison/), which decides whether elements are equal, and
+[`par/stream`](/stream/), to go over the elements in [steps](./streams).
 
 The package needs version 2 of the [`ds` extension](https://github.com/php-ds/ext-ds). Where you cannot install the
 extension, add its polyfill. It is much slower for sets with more than a few hundred elements, and for some operations on

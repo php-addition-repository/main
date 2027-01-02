@@ -44,6 +44,7 @@ $tags->add('php');                 // false, it is already there
 - [Sequences](https://php-addition-repository.github.io/main/collections/sequences) with `ArrayList` and
   `ImmutableArrayList`
 - [Sets](https://php-addition-repository.github.io/main/collections/sets) with `HashSet` and `ImmutableHashSet`
+- [Streams](https://php-addition-repository.github.io/main/collections/streams) to filter, map and sort in steps
 - [Changelog](CHANGELOG.md)
 
 ## Contributing
