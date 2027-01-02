@@ -2,14 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Par\Collections\Internal;
+namespace Par\Collections;
 
 use Ds\Seq;
 use Iterator;
-use Par\Collections\Collection;
 use Par\Collections\Exception\EmptyCollectionException;
 use Par\Collections\Exception\IndexOutOfBoundsException;
-use Par\Collections\Sequence;
 use Par\Comparison\Equable;
 use Par\Comparison\Values;
 
@@ -29,7 +27,7 @@ use function is_object;
  *
  * @implements Sequence<E>
  */
-abstract class SeqSequence implements Sequence
+abstract class AbstractSequence implements Sequence
 {
     final protected function __construct(protected Seq $elements)
     {

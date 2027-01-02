@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Par\Collections;
 
 use Ds\Seq;
-use Par\Collections\Internal\SeqSequence;
 use Par\Comparison\Exception\UnhashableException;
 use Par\Comparison\Values;
 
@@ -16,10 +15,10 @@ use function array_values;
  *
  * @template-covariant E
  *
- * @extends SeqSequence<E>
+ * @extends AbstractSequence<E>
  * @implements ImmutableSequence<E>
  */
-final class ImmutableArrayList extends SeqSequence implements ImmutableSequence
+final class ImmutableArrayList extends AbstractSequence implements ImmutableSequence
 {
     /**
      * Creates a list with the given elements.

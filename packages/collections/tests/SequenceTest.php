@@ -7,23 +7,23 @@ namespace Par\Collections\Tests;
 use ArrayIterator;
 use DateTimeImmutable;
 use Generator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+use Par\Collections\AbstractSequence;
 use Par\Collections\ArrayList;
 use Par\Collections\Exception\EmptyCollectionException;
 use Par\Collections\Exception\IndexOutOfBoundsException;
 use Par\Collections\ImmutableArrayList;
-use Par\Collections\Internal\SeqSequence;
 use Par\Collections\Sequence;
 use Par\Comparison\Equable;
 use Par\Comparison\Values;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\TestCase;
 use stdClass;
 
 /**
  * What the mutable and immutable sequence have in common.
  */
-#[CoversClass(SeqSequence::class)]
+#[CoversClass(AbstractSequence::class)]
 #[CoversClass(ArrayList::class)]
 #[CoversClass(ImmutableArrayList::class)]
 #[CoversClass(EmptyCollectionException::class)]

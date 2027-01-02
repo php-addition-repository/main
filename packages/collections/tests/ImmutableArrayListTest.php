@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Par\Collections\Tests;
 
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
+use Par\Collections\AbstractSequence;
 use Par\Collections\ImmutableArrayList;
-use Par\Collections\Internal\SeqSequence;
 use Par\Comparison\Equable;
 use Par\Comparison\Exception\UnhashableException;
 use Par\Comparison\Values;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ImmutableArrayList::class)]
-#[CoversClass(SeqSequence::class)]
+#[CoversClass(AbstractSequence::class)]
 final class ImmutableArrayListTest extends TestCase
 {
     public function testReturnsChangedCopies(): void

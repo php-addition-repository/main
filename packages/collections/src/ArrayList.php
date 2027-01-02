@@ -6,7 +6,6 @@ namespace Par\Collections;
 
 use Ds\Seq;
 use Par\Collections\Exception\IndexOutOfBoundsException;
-use Par\Collections\Internal\SeqSequence;
 use Par\Comparison\Comparator;
 
 use function array_values;
@@ -18,10 +17,10 @@ use function usort;
  *
  * @template E
  *
- * @extends SeqSequence<E>
+ * @extends AbstractSequence<E>
  * @implements MutableSequence<E>
  */
-final class ArrayList extends SeqSequence implements MutableSequence
+final class ArrayList extends AbstractSequence implements MutableSequence
 {
     /**
      * Creates a list with the given elements.

@@ -6,17 +6,17 @@ namespace Par\Collections\Tests;
 
 use Generator;
 use LogicException;
-use Par\Collections\ArrayList;
-use Par\Collections\Exception\EmptyCollectionException;
-use Par\Collections\Exception\IndexOutOfBoundsException;
-use Par\Collections\Internal\SeqSequence;
-use Par\Comparison\Comparators;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Par\Collections\AbstractSequence;
+use Par\Collections\ArrayList;
+use Par\Collections\Exception\EmptyCollectionException;
+use Par\Collections\Exception\IndexOutOfBoundsException;
+use Par\Comparison\Comparators;
 
 #[CoversClass(ArrayList::class)]
-#[CoversClass(SeqSequence::class)]
+#[CoversClass(AbstractSequence::class)]
 final class ArrayListTest extends TestCase
 {
     public function testAddsElements(): void
