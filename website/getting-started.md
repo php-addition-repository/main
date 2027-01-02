@@ -15,7 +15,7 @@ as `Par\Types`.
 
 | Package | Use it to | Install |
 |---|---|---|
-| [`par/comparison`](/comparison/) | order objects and determine whether values are equal | `composer require par/comparison` |
+| [`par/comparison`](/comparison/) | order and sort values, and determine whether they are equal | `composer require par/comparison` |
 | [`par/types`](/types/) | return a value that may be absent, or the reason why something failed | `composer require par/types` |
 
 `par/types` uses `par/comparison` for equality, so Composer installs that package with it.

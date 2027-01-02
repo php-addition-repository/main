@@ -1,7 +1,7 @@
 # `par/comparison`
 
 Compare PHP objects by what they represent, not by instance. This package has contracts for equality and ordering, and
-helpers that compare values of any type without coercion.
+helpers that compare and sort values of any type without coercion.
 
 **[Read the documentation](https://php-addition-repository.github.io/main/comparison/)**
 
@@ -46,6 +46,7 @@ Values::equals(1, '1');                                        // false
 
 - [Why equality by value?](https://php-addition-repository.github.io/main/comparison/why-equality)
 - [Ordering](https://php-addition-repository.github.io/main/comparison/ordering) with `Comparable` and `Order`
+- [Sorting](https://php-addition-repository.github.io/main/comparison/sorting) with `Comparator` and `Comparators`
 - [Equality](https://php-addition-repository.github.io/main/comparison/equality) with `Equable`
 - [Comparing mixed values](https://php-addition-repository.github.io/main/comparison/values) with `Values`
 - [Changelog](CHANGELOG.md)
