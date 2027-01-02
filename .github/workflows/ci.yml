@@ -7,7 +7,7 @@ on:
 
 jobs:
   composer:
-    name: PHP ${{ matrix.php }}${{ matrix.ds == '' && ' without ext-ds' || '' }}
+    name: PHP ${{ matrix.php }}${{ matrix.ds == ':ds' && ' without ext-ds' || '' }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -16,8 +16,9 @@ jobs:
         ds: [ 'ds-2.0.0' ]
         include:
           # par/collections also works with the polyfill, which is used when the extension is missing.
+          # The colon disables the extension, because the runner can have it already.
           - php: '8.5'
-            ds: ''
+            ds: ':ds'
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -32,7 +33,7 @@ jobs:
       # setup-php only warns when it cannot install an extension, and the polyfill would then hide that.
       - name: Check ext-ds
         env:
-          EXPECTED: ${{ matrix.ds == '' && 'missing' || 'installed' }}
+          EXPECTED: ${{ matrix.ds == ':ds' && 'missing' || 'installed' }}
         run: |
           actual=$(php -r 'echo extension_loaded("ds") ? "installed" : "missing";')
           echo "ext-ds is $actual"
