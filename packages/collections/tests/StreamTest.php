@@ -9,15 +9,20 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Par\Collections\AbstractSequence;
 use Par\Collections\AbstractSet;
+use Par\Collections\ArrayDeque;
 use Par\Collections\ArrayList;
 use Par\Collections\Collection;
 use Par\Collections\HashSet;
 use Par\Collections\ImmutableArrayList;
 use Par\Collections\ImmutableHashSet;
 use Par\Collections\MutableCollection;
+use Par\Collections\PriorityQueue;
+use Par\Comparison\Comparators;
 
 #[CoversClass(AbstractSequence::class)]
 #[CoversClass(AbstractSet::class)]
+#[CoversClass(ArrayDeque::class)]
+#[CoversClass(PriorityQueue::class)]
 final class StreamTest extends TestCase
 {
     /**
@@ -43,6 +48,10 @@ final class StreamTest extends TestCase
         yield 'ImmutableArrayList' => [ImmutableArrayList::from($words)];
         yield 'HashSet' => [HashSet::from($words)];
         yield 'ImmutableHashSet' => [ImmutableHashSet::from($words)];
+        yield 'ArrayDeque' => [ArrayDeque::from($words)];
+        yield 'PriorityQueue' => [
+            PriorityQueue::from($words, Comparators::strings()->using(static fn (Word $word): string => $word->text)),
+        ];
     }
 
     /**
@@ -71,5 +80,7 @@ final class StreamTest extends TestCase
     {
         yield 'ArrayList' => [ArrayList::of(1, 2)];
         yield 'HashSet' => [HashSet::of(1, 2)];
+        yield 'ArrayDeque' => [ArrayDeque::of(1, 2)];
+        yield 'PriorityQueue' => [PriorityQueue::of(2, 1)];
     }
 }

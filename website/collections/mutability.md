@@ -15,7 +15,8 @@ Use the least demanding type that your code needs:
 | changes the sequence of the caller | `MutableSequence` |
 | keeps the sequence, such as in a property | `ImmutableSequence` |
 
-Sets and maps have the same three types, such as `Set`, `MutableSet` and `ImmutableSet`.
+Sets and maps have the same three types, such as `Set`, `MutableSet` and `ImmutableSet`. [Queues](./queues) are always
+mutable, because you use them to take elements out.
 
 `Sequence` accepts both versions. It does not promise that the elements stay the same, because other code can still change
 a mutable sequence that you received as a `Sequence`.

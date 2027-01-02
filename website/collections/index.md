@@ -1,7 +1,7 @@
 # par/collections
 
-Lists, sets and maps that find their elements by value, in the style of Java's collections. Every kind has a
-[mutable and an immutable](./mutability) version.
+Lists, sets, maps and queues that find their elements by value, in the style of Java's collections. Lists, sets and maps
+have a [mutable and an immutable](./mutability) version.
 
 ::: warning Not released yet
 This package cannot be installed yet.
@@ -35,6 +35,8 @@ composer require par/collections php-ds/php-ds
 | | [`HashSet`](./sets) | [`ImmutableHashSet`](./sets) | The classes that you create |
 | [`Map`](./maps) <Since page="collections/maps" /> | `MutableMap` | `ImmutableMap` | Contracts for values with a key |
 | | [`HashMap`](./maps) | [`ImmutableHashMap`](./maps) | The classes that you create |
+| | [`Queue`](./queues), `Deque` <Since page="collections/queues" /> | | Contracts for taking elements one by one |
+| | [`ArrayDeque`](./queues#arraydeque), [`PriorityQueue`](./queues#priorityqueue) | | The classes that you create |
 
 All types are in the `Par\Collections` namespace. The exceptions are in `Par\Collections\Exception`:
 

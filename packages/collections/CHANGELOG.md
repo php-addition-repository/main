@@ -18,6 +18,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   `ImmutableHashSet`. They keep the order in which the elements were added.
 - `Map`, `MutableMap` and `ImmutableMap` contracts for values that are found by a key of any type, with `HashMap`,
   `ImmutableHashMap` and `Entry`. They keep the order in which the keys were added.
+- `Queue` and `Deque` contracts for collections from which elements are taken one by one, with `ArrayDeque` for a queue or
+  stack, and `PriorityQueue`, which gives the smallest element first according to a comparator.
 - `stream()` on every collection, which starts a `Stream` of `par/stream` with its elements.
 - `IndexOutOfBoundsException`, `EmptyCollectionException` and `KeyNotFoundException`, which extend PHP's
   `OutOfBoundsException`.
