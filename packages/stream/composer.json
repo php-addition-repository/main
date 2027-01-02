@@ -1,0 +1,21 @@
+{
+  "name": "par/stream",
+  "description": "Lazy steps over arrays, collections and generators for PHP, in the style of Java's streams.",
+  "type": "library",
+  "license": "MIT",
+  "require": {
+    "php": "^8.3",
+    "par/comparison": "^0.2",
+    "par/types": "^0.3"
+  },
+  "autoload": {
+    "psr-4": {
+      "Par\\Stream\\": "src/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Par\\Stream\\Tests\\": "tests/"
+    }
+  }
+}
