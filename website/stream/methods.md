@@ -1,8 +1,8 @@
-# Steps and results {since=unreleased}
+# Steps and results {since=0.1.0}
 
 The methods of `Stream`, by kind. New to streams? Start with [How streams work](./how-streams-work).
 
-## Creating a stream {since=unreleased}
+## Creating a stream {since=0.1.0}
 
 <<< @/examples/stream/methods.php#create
 
@@ -15,7 +15,7 @@ The methods of `Stream`, by kind. New to streams? Start with [How streams work](
 | `generate($supplier)` | a new result of the supplier every time, without an end |
 | `concat(...$streams)` | the elements of each stream in turn |
 
-## Choosing elements {since=unreleased}
+## Choosing elements {since=0.1.0}
 
 <<< @/examples/stream/methods.php#choose
 
@@ -33,7 +33,7 @@ The methods of `Stream`, by kind. New to streams? Start with [How streams work](
 `distinct()` compares with [`Values::equals()`](/comparison/values), so `1` and `'1'` are different. An `Equable` object must
 also be [`Hashable`](/comparison/hashing), otherwise you get an `UnhashableException` with the result.
 
-## Changing elements {since=unreleased}
+## Changing elements {since=0.1.0}
 
 <<< @/examples/stream/methods.php#change
 
@@ -43,19 +43,19 @@ also be [`Hashable`](/comparison/hashing), otherwise you get an `UnhashableExcep
 | `flatMap($mapper)` | replaces each element with all elements of the iterable that the mapper returns |
 | `peek($action)` | calls the action with each element and keeps the element, for example to log it |
 
-## Sorting {since=unreleased}
+## Sorting {since=0.1.0}
 
 <<< @/examples/stream/methods.php#sort
 
 `sorted()` takes a [`Comparator`](/comparison/sorting). Elements with the same position keep their order.
 
-## Getting the elements {since=unreleased}
+## Getting the elements {since=0.1.0}
 
 <<< @/examples/stream/methods.php#elements
 
 A `foreach` loop can stop with `break`. The keys of the loop and of `toArray()` start at 0.
 
-## Finding one element {since=unreleased}
+## Finding one element {since=0.1.0}
 
 <<< @/examples/stream/methods.php#find
 
@@ -68,7 +68,7 @@ A `foreach` loop can stop with `break`. The keys of the loop and of `toArray()` 
 All three return an [`Optional`](/types/optional). It is empty when there are no elements, and also when the element that is
 found is `null`. When several elements have the same position, `min()` and `max()` return the first of them.
 
-## Checking elements {since=unreleased}
+## Checking elements {since=0.1.0}
 
 <<< @/examples/stream/methods.php#check
 
@@ -80,7 +80,7 @@ found is `null`. When several elements have the same position, `min()` and `max(
 
 They stop reading as soon as the answer is known.
 
-## Combining elements {since=unreleased}
+## Combining elements {since=0.1.0}
 
 <<< @/examples/stream/methods.php#combine
 

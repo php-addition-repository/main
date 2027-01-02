@@ -1,9 +1,9 @@
-# How streams work {since=unreleased}
+# How streams work {since=0.1.0}
 
 A stream has a source, steps and one result. This page explains what happens between them. See
 [Steps and results](./methods) for all methods.
 
-## Nothing runs until you ask for a result {since=unreleased}
+## Nothing runs until you ask for a result {since=0.1.0}
 
 A step, such as `filter()` or `map()`, returns a new stream and does nothing else. The elements are read when you ask for a
 result, such as with `toArray()` or a `foreach` loop. They then pass through the steps one at a time:
@@ -12,7 +12,7 @@ result, such as with `toArray()` or a `foreach` loop. They then pass through the
 
 Reading stops as soon as the result is known. Here, `3` is never read.
 
-## A stream can be used once {since=unreleased}
+## A stream can be used once {since=0.1.0}
 
 Every step and every result uses up the stream. Using it again throws a `StreamAlreadyUsedException`, whatever the source
 is:
@@ -22,7 +22,7 @@ is:
 Keep the source instead of the stream, and create a new stream for every result. In a chain of steps you do not notice this
 rule, because every step continues with the stream that the previous one returned.
 
-## When the source is read {since=unreleased}
+## When the source is read {since=0.1.0}
 
 A stream reads its source when you ask for the result. An object that changes between creating the stream and that moment
 therefore gives the changed elements. An array does not, because PHP passes it by value:
@@ -31,7 +31,7 @@ therefore gives the changed elements. An array does not, because PHP passes it b
 
 The [collections of `par/collections`](/collections/streams) have a `stream()` method, which works the same way.
 
-## Large files {since=unreleased}
+## Large files {since=0.1.0}
 
 A generator as the source reads a file line by line. It can close the file in a `finally` block, which also runs when the
 stream stops early:
@@ -44,7 +44,7 @@ that variable is gone.
 A file is then read with little memory, except by two steps: `sorted()` needs all elements at once, and `distinct()`
 remembers every different element.
 
-## Streams without an end {since=unreleased}
+## Streams without an end {since=0.1.0}
 
 `iterate()` and `generate()` create elements for as long as you ask for them. Limit them with `limit()` or `takeWhile()`, or
 use a result that stops early, such as `findFirst()`:

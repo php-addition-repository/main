@@ -25,11 +25,11 @@ features:
     link: /types/why-optional
     linkText: Why use Optional?
   - title: par/collections
-    details: Lists, sets, maps and queues that find their elements by value. Choose whether one can change, and let PHPStan check it. Not released yet.
+    details: Lists, sets, maps and queues that find their elements by value. Choose whether one can change, and let PHPStan check it.
     link: /collections/
     linkText: Discover the collections
   - title: par/stream
-    details: Filter, map and sort elements one at a time, and read no more of them than you need. Not released yet.
+    details: Filter, map and sort elements one at a time, and read no more of them than you need.
     link: /stream/
     linkText: Discover streams
 ---

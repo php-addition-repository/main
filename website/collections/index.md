@@ -3,10 +3,6 @@
 Lists, sets, maps and queues that find their elements by value, in the style of Java's collections. Lists, sets and maps
 have a [mutable and an immutable](./mutability) version.
 
-::: warning Not released yet
-This package cannot be installed yet.
-:::
-
 ## Installation
 
 ```sh

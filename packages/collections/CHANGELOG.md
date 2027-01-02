@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.1.0] - 2027-01-02
+
 ### Added
 
 - `Collection` and `Sequence` contracts to read elements, which are compared by value with `par/comparison`.
@@ -25,4 +27,5 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   `OutOfBoundsException`.
 - `DuplicateKeyException`, which extends PHP's `InvalidArgumentException`.
 
-[Unreleased]: https://github.com/php-addition-repository/main/commits/main/packages/collections
+[Unreleased]: https://github.com/php-addition-repository/main/compare/collections/v0.1.0...main
+[0.1.0]: https://github.com/php-addition-repository/main/tree/collections/v0.1.0/packages/collections

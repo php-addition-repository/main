@@ -3,10 +3,12 @@
 Each package is developed in `packages/<package>` and published from its own split repository. The split repository
 contains the history of only that directory. Do not commit to it directly: such a commit blocks further updates.
 
-| Package          | Split repository                                                                              |
-|------------------|-----------------------------------------------------------------------------------------------|
-| `par/comparison` | [`php-addition-repository/comparison`](https://github.com/php-addition-repository/comparison) |
-| `par/types`      | [`php-addition-repository/types`](https://github.com/php-addition-repository/types)           |
+| Package           | Split repository                                                                                |
+|-------------------|-------------------------------------------------------------------------------------------------|
+| `par/collections` | [`php-addition-repository/collections`](https://github.com/php-addition-repository/collections) |
+| `par/comparison`  | [`php-addition-repository/comparison`](https://github.com/php-addition-repository/comparison)   |
+| `par/stream`      | [`php-addition-repository/stream`](https://github.com/php-addition-repository/stream)           |
+| `par/types`       | [`php-addition-repository/types`](https://github.com/php-addition-repository/types)             |
 
 ## How it works
 

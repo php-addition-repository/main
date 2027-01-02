@@ -14,7 +14,7 @@ on:
       package:
         description: Package to do it for
         type: choice
-        options: [ comparison, types ]
+        options: [ collections, comparison, stream, types ]
         required: true
       tag:
         description: 'release: existing tag of the package, such as comparison/v1.2.3'
@@ -40,7 +40,9 @@ jobs:
       fail-fast: false
       matrix:
         # A push updates every package. A run that is started by hand handles only the chosen one.
-        package: ${{ fromJSON(inputs.package && format('["{0}"]', inputs.package) || '["comparison", "types"]') }}
+        package: >-
+          ${{ fromJSON(inputs.package && format('["{0}"]', inputs.package)
+          || '["collections", "comparison", "stream", "types"]') }}
     permissions:
       contents: read
       # Signs in to the GitHub App without a private key. The app trusts only this workflow file on main.

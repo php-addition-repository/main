@@ -1,11 +1,11 @@
-# Mutable or immutable? {since=unreleased}
+# Mutable or immutable? {since=0.1.0}
 
 A mutable collection changes when you add or remove an element. An immutable collection always has the same elements, and
 returns a changed copy instead:
 
 <<< @/examples/collections/mutability.php#difference
 
-## Choosing a type {since=unreleased}
+## Choosing a type {since=0.1.0}
 
 Use the least demanding type that your code needs:
 
@@ -24,7 +24,7 @@ a mutable sequence that you received as a `Sequence`.
 Immutable collections are [`Hashable`](/comparison/hashing) as long as what they contain is. Mutable collections are not,
 because their hash could change.
 
-## Converting {since=unreleased}
+## Converting {since=0.1.0}
 
 <<< @/examples/collections/mutability.php#convert
 
@@ -36,7 +36,7 @@ change the mutable one. Only then is it copied, once.
 changes on the result of `toMutable()`.
 :::
 
-## Static analysis {since=unreleased}
+## Static analysis {since=0.1.0}
 
 PHPStan reports a call to `add()` on an immutable collection, because that method does not exist. It also knows the type of
 the elements:

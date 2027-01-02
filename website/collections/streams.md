@@ -1,4 +1,4 @@
-# Streams {since=unreleased}
+# Streams {since=0.1.0}
 
 `stream()` starts a [`Stream`](/stream/) with the elements of a collection. Use it to filter, map, sort or search in several
 steps, without creating a collection for each step:
@@ -7,7 +7,7 @@ steps, without creating a collection for each step:
 
 `from()` turns the stream into a collection again. Choose the kind that you need: a set keeps each element once.
 
-## When the collection is read {since=unreleased}
+## When the collection is read {since=0.1.0}
 
 The stream reads the collection when you ask for a result. An element that is added before that moment is included, also
 when you added it after the call to `stream()`:

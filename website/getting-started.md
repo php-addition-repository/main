@@ -17,11 +17,12 @@ as `Par\Types`.
 |---|---|---|
 | [`par/comparison`](/comparison/) | order and sort values, and determine whether they are equal | `composer require par/comparison` |
 | [`par/types`](/types/) | return a value that may be absent, or the reason why something failed | `composer require par/types` |
+| [`par/collections`](/collections/) | keep elements in lists, sets, maps and queues that find them by value | `composer require par/collections` |
+| [`par/stream`](/stream/) | filter, map and sort arrays, collections and generators in lazy steps | `composer require par/stream` |
 
-`par/types` uses `par/comparison` for equality, so Composer installs that package with it.
+Composer also installs the packages that your choice depends on, such as `par/comparison` for equality.
 
-[`par/collections`](/collections/), with lists, sets, maps and queues, is not released yet. Neither is
-[`par/stream`](/stream/), with lazy steps over arrays, collections and generators.
+`par/collections` also needs the `ds` extension or its polyfill. See its [installation](/collections/#installation).
 
 ## A first example
 
