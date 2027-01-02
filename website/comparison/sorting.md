@@ -1,11 +1,11 @@
-# Sorting {since=0.2.0}
+# Sorting {since=unreleased}
 
 A `Comparator` describes how to order two values, separate from the values themselves. Pass it to `usort()`, and reuse or
 combine it instead of writing a new callback for every sort:
 
 <<< @/examples/comparison/sorting.php#usort
 
-## Comparable or Comparator? {since=0.2.0}
+## Comparable or Comparator? {since=unreleased}
 
 | Use | When |
 |---|---|
@@ -15,7 +15,7 @@ combine it instead of writing a new callback for every sort:
 
 They work together: `Comparators::values()` uses the order of `Comparable` objects.
 
-## Combining comparators {since=0.2.0}
+## Combining comparators {since=unreleased}
 
 <<< @/examples/comparison/sorting.php#combine
 
@@ -28,7 +28,7 @@ They work together: `Comparators::values()` uses the order of `Comparable` objec
 A comparator never changes: these methods return a new one. `reversed()` applies to everything before it, so
 `$byAge->then($byName)->reversed()` also reverses the names.
 
-## Creating a comparator {since=0.2.0}
+## Creating a comparator {since=unreleased}
 
 | Method | Compares |
 |---|---|
@@ -42,13 +42,13 @@ A comparator never changes: these methods return a new one. `reversed()` applies
 
 <<< @/examples/comparison/sorting.php#text
 
-### Your own order {since=0.2.0}
+### Your own order {since=unreleased}
 
 The closure returns an `Order`, or an integer like the callback of `usort()`:
 
 <<< @/examples/comparison/sorting.php#with
 
-## Values that may be null {since=0.2.0}
+## Values that may be null {since=unreleased}
 
 Without more information, a comparator does not know where `null` belongs, and throws an
 [`IncomparableException`](#values-that-cannot-be-compared). Wrap it in `nullsFirst()` or `nullsLast()` to choose:
@@ -60,7 +60,7 @@ to the other side. To reverse only the other values, reverse the wrapped compara
 
 <<< @/examples/comparison/sorting.php#nulls-reversed
 
-## Which value comes first? {since=0.2.0}
+## Which value comes first? {since=unreleased}
 
 <<< @/examples/comparison/sorting.php#position
 
@@ -72,7 +72,7 @@ Two members of the same age have the same position when you sort by age, but the
 [`Values::equals()`](./values) to determine equality.
 :::
 
-## Values that cannot be compared {since=0.2.0}
+## Values that cannot be compared {since=unreleased}
 
 Comparators do not convert values. They throw an `IncomparableException` for a type that they do not support, and for
 mixed types:
@@ -81,7 +81,7 @@ mixed types:
 
 `values()` does accept an integer with a float. For `null`, use [`nullsFirst()` or `nullsLast()`](#values-that-may-be-null).
 
-## Static analysis {since=0.2.0}
+## Static analysis {since=unreleased}
 
 PHPStan knows which values a comparator accepts. After `using(fn (Member $member): string => $member->name)` it is a
 `Comparator<Member>`, and PHPStan reports an extractor that returns a type that the comparator cannot compare.

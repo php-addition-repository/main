@@ -4,6 +4,7 @@ parameters:
     paths:
         - .
         - .php-cs-fixer.dist.php
+        - bin/prepare-release
     excludePaths:
         analyseAndScan:
             - ./.git (?)

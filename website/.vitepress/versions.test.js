@@ -24,22 +24,20 @@ test('a version with a date in the changelog is released', () => {
   assert.equal(isReleased('0.10.0', empty), true)
 })
 
-test('a newer version is unreleased', () => {
-  assert.equal(isReleased('0.11.0', pending), false)
+test('a new feature is unreleased', () => {
+  assert.equal(isReleased('unreleased', pending), false)
 })
 
 test('a package without releases is unreleased', () => {
-  assert.equal(isReleased('0.1.0', parseChangelog('## [Unreleased]\n\n- Something.\n')), false)
+  assert.equal(isReleased('unreleased', parseChangelog('## [Unreleased]\n\n- Something.\n')), false)
 })
 
-test('a skipped version is refused', () => {
-  assert.throws(() => isReleased('0.9.0', pending), /already has a newer version/)
+test('an unreleased feature is refused when the changelog has no unreleased changes', () => {
+  assert.throws(() => isReleased('unreleased', empty), /no unreleased changes/)
 })
 
-test('a newer version is refused when nothing is unreleased', () => {
-  assert.throws(() => isReleased('0.11.0', empty), /no unreleased changes/)
-})
-
-test('an invalid version is refused', () => {
-  assert.throws(() => isReleased('next', pending), /not a version/)
+test('a version that is not in the changelog is refused', () => {
+  assert.throws(() => isReleased('0.9.0', pending), /not in the changelog/)
+  assert.throws(() => isReleased('0.11.0', pending), /not in the changelog/)
+  assert.throws(() => isReleased('next', pending), /not in the changelog/)
 })

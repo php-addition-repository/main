@@ -23,24 +23,24 @@ development server. Remove the override when VitePress itself requires a patched
 
 ## Versions
 
-Write the version in which a feature appears after its heading, once:
+Label a new feature after its heading:
 
 ```md
-### Turning into a result {since=0.2.0}
+### Turning into a result {since=unreleased}
 ```
 
-The website shows "Since 0.2.0" when the changelog of the package has a date for that version, and "Unreleased" until
-then. A release therefore needs no changes here. Use the version that the next release is expected to get.
+The website shows "Unreleased". When a release is prepared, [`bin/prepare-release`](releasing.md#releasing-a-version)
+replaces `unreleased` with the version, such as `{since=0.2.0}`, and the website shows "Since 0.2.0".
 
-- Every heading on a page of a package needs a version, except on the overview (`index.md`). On a `why-` page only the
+- Every heading on a page of a package needs a label, except on the overview (`index.md`). On a `why-` page only the
   title needs one.
 - Give a method that you add to an existing page its own heading. Under an existing heading, it would seem to be as old
   as the rest of that section, and the build cannot detect that.
 - The sidebar takes the label of an unreleased page from its title. To show the label elsewhere, such as in a table, use
   `<Since page="types/result" />`.
 
-The build fails when a version is missing, and when it can no longer be right: the changelog skipped it, or nothing is
-unreleased any more. Then the release got another version, so correct it in the pages.
+The build fails when a label is missing, when it names a version that is not in the changelog of the package, and when it
+is `unreleased` while the changelog has no unreleased changes.
 
 ## Examples
 
