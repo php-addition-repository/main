@@ -7,12 +7,17 @@ on:
 
 jobs:
   composer:
-    name: PHP ${{ matrix.php }}
+    name: PHP ${{ matrix.php }}${{ matrix.ds == '' && ' without ext-ds' || '' }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         php: [ '8.3', '8.4', '8.5', '8.6' ]
+        ds: [ 'ds-2.0.0' ]
+        include:
+          # par/collections also works with the polyfill, which is used when the extension is missing.
+          - php: '8.5'
+            ds: ''
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -21,7 +26,12 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
+          extensions: ${{ matrix.ds }}
           coverage: none
+
+      # setup-php only warns when it cannot install an extension, and the polyfill would then hide that.
+      - name: Check ext-ds
+        run: test "$(php -r 'echo phpversion("ds") ? "installed" : "missing";')" = "${{ matrix.ds == '' && 'missing' || 'installed' }}"
 
       - name: Validate Composer configuration
         run: composer validate --strict

@@ -1,0 +1,40 @@
+# par/collections
+
+Lists that find their elements by value, in the style of Java's collections. For every kind of collection there is a
+[mutable and an immutable](./mutability) version.
+
+::: warning Not released yet
+This package cannot be installed yet. Sets and maps will be added later.
+:::
+
+## Installation
+
+```sh
+composer require par/collections
+```
+
+This also installs [`par/comparison`](/comparison/), which decides whether elements are equal.
+
+The package needs version 2 of the [`ds` extension](https://github.com/php-ds/ext-ds). Where you cannot install the
+extension, add its polyfill. Some operations are slower with it, such as removing the first element of a large list:
+
+```sh
+composer require par/collections php-ds/php-ds
+```
+
+## What is in the package
+
+| To read | To change | That never changes | Purpose |
+|---|---|---|---|
+| `Collection` | `MutableCollection` | `ImmutableCollection` | Contracts that all collections share |
+| [`Sequence`](./sequences) <Since page="collections/sequences" /> | `MutableSequence` | `ImmutableSequence` | Contracts for elements with an index |
+| | [`ArrayList`](./sequences) | [`ImmutableArrayList`](./sequences) | The classes that you create |
+
+All types are in the `Par\Collections` namespace. The exceptions are in `Par\Collections\Exception`:
+
+| Exception | Thrown when |
+|---|---|
+| [`IndexOutOfBoundsException`](./sequences#reading-elements) | a sequence does not have the index |
+| [`EmptyCollectionException`](./sequences#reading-elements) | you ask for the first or last element, and there is none |
+
+Both extend PHP's `OutOfBoundsException`.
