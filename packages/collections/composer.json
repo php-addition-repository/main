@@ -10,7 +10,7 @@
     "par/stream": "^0.1"
   },
   "suggest": {
-    "php-ds/php-ds": "Replaces ext-ds where the extension cannot be installed, but is much slower for large sets"
+    "php-ds/php-ds": "Replaces ext-ds where the extension cannot be installed, but is much slower for large sets and maps"
   },
   "autoload": {
     "psr-4": {
