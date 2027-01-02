@@ -1,4 +1,5 @@
 import { defineConfig } from 'vitepress'
+import { renderWithoutBadges, versionLabels, withPageBadge } from './versions.js'
 
 const repository = 'https://github.com/php-addition-repository/main'
 
@@ -17,6 +18,7 @@ export default defineConfig({
     ['link', { rel: 'apple-touch-icon', href: `${base}apple-touch-icon.png` }],
   ],
   cleanUrls: true,
+  markdown: { config: versionLabels },
   themeConfig: {
     logo: { light: '/logo.svg', dark: '/logo-dark.svg', alt: '' },
     nav: [
@@ -39,7 +41,7 @@ export default defineConfig({
           { text: 'Ordering', link: '/comparison/ordering' },
           { text: 'Equality', link: '/comparison/equality' },
           { text: 'Comparing mixed values', link: '/comparison/values' },
-        ],
+        ].map(withPageBadge),
       },
       {
         text: 'par/types',
@@ -49,11 +51,11 @@ export default defineConfig({
           { text: 'Optional', link: '/types/optional' },
           { text: 'Why use Result?', link: '/types/why-result' },
           { text: 'Result', link: '/types/result' },
-        ],
+        ].map(withPageBadge),
       },
     ],
     outline: [2, 3],
-    search: { provider: 'local' },
+    search: { provider: 'local', options: { _render: renderWithoutBadges } },
     socialLinks: [{ icon: 'github', link: repository }],
     editLink: { pattern: `${repository}/edit/main/website/:path`, text: 'Edit this page on GitHub' },
     footer: { message: 'Released under the MIT License.' },

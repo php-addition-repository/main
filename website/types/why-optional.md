@@ -1,4 +1,4 @@
-# Why use Optional?
+# Why use Optional? {since=0.1.0}
 
 A method that returns `?User` leaves the same work to every caller: check for `null` before doing anything else. With an
 `Optional`, you describe what should happen to the value, and the check is done for you.

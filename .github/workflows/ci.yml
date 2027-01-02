@@ -58,10 +58,10 @@ jobs:
         with:
           node-version: 24
 
-      # Also fails on dead links between pages.
+      # Also fails on dead links between pages and on features without a version.
       - name: Build website
         working-directory: website
-        run: npm ci && npm run build
+        run: npm ci && npm test && npm run build
 
   # Required by the branch rules on main. Keep this name stable when the PHP matrix changes.
   ci-passed:

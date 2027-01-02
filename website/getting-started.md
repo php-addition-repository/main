@@ -32,6 +32,9 @@ The packages follow [Semantic Versioning](https://semver.org). They are still at
 `0.2.0`, may contain incompatible changes. Composer's default constraint, such as `^0.1`, does not install those
 automatically.
 
+The documentation shows per feature since which version you can use it. Features labelled "Unreleased" are finished, but
+not in a version that you can install yet.
+
 Changes are listed per package:
 
 - [Changelog of `par/comparison`](https://github.com/php-addition-repository/main/blob/main/packages/comparison/CHANGELOG.md)

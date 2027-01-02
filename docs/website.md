@@ -4,9 +4,9 @@ The website is built with [VitePress](https://vitepress.dev) from the Markdown f
 merge to `main` that changes that directory, the
 [Website workflow](https://github.com/php-addition-repository/main/actions/workflows/website.yml) publishes it on
 <https://php-addition-repository.github.io/main/>. CI builds the website for every pull request and fails on dead links
-between pages.
+between pages and on features without a version.
 
-The website describes the code on `main`. Mention the version when you document something that is not released yet.
+The website describes the code on `main`, including features that are not released yet. See [Versions](#versions).
 
 ## Local preview
 
@@ -20,6 +20,27 @@ npm run dev
 
 `package.json` overrides the Vite version, because the one that VitePress 1 asks for has known vulnerabilities in its
 development server. Remove the override when VitePress itself requires a patched version.
+
+## Versions
+
+Write the version in which a feature appears after its heading, once:
+
+```md
+### Turning into a result {since=0.2.0}
+```
+
+The website shows "Since 0.2.0" when the changelog of the package has a date for that version, and "Unreleased" until
+then. A release therefore needs no changes here. Use the version that the next release is expected to get.
+
+- Every heading on a page of a package needs a version, except on the overview (`index.md`). On a `why-` page only the
+  title needs one.
+- Give a method that you add to an existing page its own heading. Under an existing heading, it would seem to be as old
+  as the rest of that section, and the build cannot detect that.
+- The sidebar takes the label of an unreleased page from its title. To show the label elsewhere, such as in a table, use
+  `<Since page="types/result" />`.
+
+The build fails when a version is missing, and when it can no longer be right: the changelog skipped it, or nothing is
+unreleased any more. Then the release got another version, so correct it in the pages.
 
 ## Examples
 

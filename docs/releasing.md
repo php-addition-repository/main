@@ -32,6 +32,9 @@ Fix a mistake with a new version.
      [0.1.0]: https://github.com/php-addition-repository/main/tree/comparison/v0.1.0/packages/comparison
      ```
 
+   The website then labels the features of this version as released. CI fails when its pages expected
+   [another version](website.md#versions).
+
    When the workspace still uses another version of the package, also update it under `repositories` in the root
    `composer.json`, together with the constraints that require it.
 3. Merge the pull request after CI passes, and tag the merge commit:

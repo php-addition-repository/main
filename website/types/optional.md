@@ -1,4 +1,4 @@
-# Optional
+# Optional {since=0.1.0}
 
 An `Optional` holds a value that may be absent. Use it as a return type to make "no result" explicit.
 
@@ -6,13 +6,13 @@ An `Optional` holds a value that may be absent. Use it as a return type to make 
 
 The examples on this page continue with this class and function.
 
-## Creating an optional
+## Creating an optional {since=0.1.0}
 
 <<< @/examples/types/optional.php#create
 
 `null` always means empty. All other values are present, including `false`, `0`, `''` and `[]`.
 
-### From an iterable
+### From an iterable {since=0.1.0}
 
 `Optional::fromCurrent()` uses the current item of any iterable. That is the first item, unless you moved the array or
 iterator before.
@@ -21,14 +21,14 @@ iterator before.
 - An `IteratorAggregate`, such as a collection, is asked for its iterator, which is rewound to the first item.
 - The optional is empty when there is no current item, or when that item is `null`.
 
-## Reading the value
+## Reading the value {since=0.1.0}
 
 <<< @/examples/types/optional.php#read
 
 `get()` throws a `NoSuchElementException` when the optional is empty. Check `isPresent()` first, or use a
 [fallback](#falling-back-when-empty).
 
-## Transforming the value
+## Transforming the value {since=0.1.0}
 
 <<< @/examples/types/optional.php#transform
 
@@ -37,13 +37,13 @@ iterator before.
 
 On an empty optional, both return an empty optional without calling the callback.
 
-## Running a callback
+## Running a callback {since=0.1.0}
 
 <<< @/examples/types/optional.php#callback
 
 The return values of these callbacks are ignored.
 
-## Falling back when empty
+## Falling back when empty {since=0.1.0}
 
 <<< @/examples/types/optional.php#fallback
 
@@ -56,10 +56,12 @@ The return values of these callbacks are ignored.
 A fallback is never used for a present value, not even for `false` or `''`. `orElse()` and `orElseGet()` may return
 `null`, for example to pass the value on to code that expects a nullable type.
 
+### Turning into a result {since=0.2.0}
+
 To pass on the reason why there is no value, turn the optional into a [`Result`](./result#from-and-to-an-optional) with
 `toResult()`.
 
-## Equality
+## Equality {since=0.1.0}
 
 `Optional` implements [`Equable`](/comparison/equality). Two optionals are equal when both are empty, or when
 [`Values::equals()`](/comparison/values) considers their values equal.
@@ -68,7 +70,7 @@ To pass on the reason why there is no value, turn the optional into a [`Result`]
 
 An optional never equals `null` or an `Equable` of another type, even when it contains an equal value.
 
-## Static analysis
+## Static analysis {since=0.1.0}
 
 `Optional` is generic for PHPStan:
 

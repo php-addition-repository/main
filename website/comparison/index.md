@@ -13,11 +13,11 @@ composer require par/comparison
 
 | Type | Purpose |
 |---|---|
-| [`Comparable`](./ordering) | Contract for objects that can be ordered |
-| [`Order`](./ordering#the-order-enum) | Enum with the result of a comparison |
-| [`IncomparableException`](./ordering#unsupported-values) | Thrown when two values cannot be compared |
-| [`Equable`](./equality) | Contract for objects that define their own equality |
-| [`Values`](./values) | Helpers that determine equality between values of any type |
+| [`Comparable`](./ordering) <Since page="comparison/ordering" /> | Contract for objects that can be ordered |
+| [`Order`](./ordering#the-order-enum) <Since page="comparison/ordering" /> | Enum with the result of a comparison |
+| [`IncomparableException`](./ordering#unsupported-values) <Since page="comparison/ordering" /> | Thrown when two values cannot be compared |
+| [`Equable`](./equality) <Since page="comparison/equality" /> | Contract for objects that define their own equality |
+| [`Values`](./values) <Since page="comparison/values" /> | Helpers that determine equality between values of any type |
 
 All types are in the `Par\Comparison` namespace, except `IncomparableException`, which is in
 `Par\Comparison\Exception`.

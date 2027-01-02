@@ -1,10 +1,8 @@
-# Why use Result?
+# Why use Result? {since=0.2.0}
 
 An [`Optional`](./optional) says that there is no value, but not why. An exception says why, but the signature of a method
 does not show it, and a caller that forgets to catch it notices only when it happens. A `Result` returns the reason as a
 normal value.
-
-`Result` is not in version 0.1.0 of `par/types`; it comes with the next release.
 
 ## The signature shows what can go wrong
 
