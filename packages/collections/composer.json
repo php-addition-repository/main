@@ -9,7 +9,7 @@
     "par/comparison": "^0.2"
   },
   "suggest": {
-    "php-ds/php-ds": "Replaces ext-ds where the extension cannot be installed, but is slower for some operations"
+    "php-ds/php-ds": "Replaces ext-ds where the extension cannot be installed, but is much slower for large sets"
   },
   "autoload": {
     "psr-4": {

@@ -1,6 +1,6 @@
 # `par/collections`
 
-Mutable and immutable lists for PHP that find their elements by value, in the style of Java's collections.
+Mutable and immutable lists and sets for PHP that find their elements by value, in the style of Java's collections.
 
 **[Read the documentation](https://php-addition-repository.github.io/main/collections/)**
 
@@ -11,8 +11,8 @@ composer require par/collections
 ```
 
 This requires PHP 8.3 or a newer 8.x release, and version 2 of the [`ds` extension](https://github.com/php-ds/ext-ds).
-Where you cannot install the extension, add its polyfill. Some operations are slower with it, such as
-removing the first element of a large list:
+Where you cannot install the extension, add its polyfill. It is much slower for sets with more than a few hundred
+elements, and for some operations on large lists:
 
 ```sh
 composer require par/collections php-ds/php-ds
@@ -22,6 +22,7 @@ composer require par/collections php-ds/php-ds
 
 ```php
 use Par\Collections\ArrayList;
+use Par\Collections\HashSet;
 
 $names = ArrayList::of('Ada', 'Grace');
 $names->add('Linus');
@@ -32,6 +33,9 @@ $more = $fixed->with('Margaret');  // a new list
 
 count($fixed);                     // 3
 count($more);                      // 4
+
+$tags = HashSet::of('php', 'web');
+$tags->add('php');                 // false, it is already there
 ```
 
 ## Learn more
@@ -39,6 +43,7 @@ count($more);                      // 4
 - [Mutable or immutable?](https://php-addition-repository.github.io/main/collections/mutability)
 - [Sequences](https://php-addition-repository.github.io/main/collections/sequences) with `ArrayList` and
   `ImmutableArrayList`
+- [Sets](https://php-addition-repository.github.io/main/collections/sets) with `HashSet` and `ImmutableHashSet`
 - [Changelog](CHANGELOG.md)
 
 ## Contributing
