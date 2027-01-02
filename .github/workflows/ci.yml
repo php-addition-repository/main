@@ -31,7 +31,12 @@ jobs:
 
       # setup-php only warns when it cannot install an extension, and the polyfill would then hide that.
       - name: Check ext-ds
-        run: test "$(php -r 'echo phpversion("ds") ? "installed" : "missing";')" = "${{ matrix.ds == '' && 'missing' || 'installed' }}"
+        env:
+          EXPECTED: ${{ matrix.ds == '' && 'missing' || 'installed' }}
+        run: |
+          actual=$(php -r 'echo extension_loaded("ds") ? "installed" : "missing";')
+          echo "ext-ds is $actual"
+          test "$actual" = "$EXPECTED"
 
       - name: Validate Composer configuration
         run: composer validate --strict
