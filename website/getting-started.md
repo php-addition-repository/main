@@ -20,6 +20,8 @@ as `Par\Types`.
 | [`par/collections`](/collections/) | keep elements in lists, sets, maps and queues that find them by value | `composer require par/collections` |
 | [`par/stream`](/stream/) | filter, map and sort arrays, collections and generators in lazy steps | `composer require par/stream` |
 
+[`par/time`](/time/), with dates that have no time or timezone, is not released yet.
+
 Composer also installs the packages that your choice depends on, such as `par/comparison` for equality.
 
 `par/collections` also needs the `ds` extension or its polyfill. See its [installation](/collections/#installation).
@@ -45,6 +47,7 @@ Changes are listed per package:
 - [Changelog of `par/types`](https://github.com/php-addition-repository/main/blob/main/packages/types/CHANGELOG.md)
 - [Changelog of `par/collections`](https://github.com/php-addition-repository/main/blob/main/packages/collections/CHANGELOG.md)
 - [Changelog of `par/stream`](https://github.com/php-addition-repository/main/blob/main/packages/stream/CHANGELOG.md)
+- [Changelog of `par/time`](https://github.com/php-addition-repository/main/blob/main/packages/time/CHANGELOG.md)
 
 ## Questions and problems
 

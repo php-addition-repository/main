@@ -4,7 +4,7 @@
     "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
     "This file is @generated automatically"
   ],
-  "content-hash": "83b9559c44ab2e1c5bea3c5396a8801e",
+  "content-hash": "97070acee1b68bf71f2237f4f0938c50",
   "packages": [],
   "packages-dev": [
     {
@@ -695,7 +695,7 @@
       "dist": {
         "type": "path",
         "url": "packages/collections",
-        "reference": "00db0a8903d0ac13b1124600857380ca69e788bb"
+        "reference": "17053954ed5ea227840dbee807ba3e87cd0c8866"
       },
       "require": {
         "ext-ds": "^2.0",
@@ -732,7 +732,7 @@
       "dist": {
         "type": "path",
         "url": "packages/comparison",
-        "reference": "62c10d8898228093b5cc0e3b998e2a7ce7728fb5"
+        "reference": "2f3ca3ab7abbef1bdeff4195414e4e99229701f1"
       },
       "require": {
         "php": "^8.3"
@@ -762,7 +762,7 @@
       "dist": {
         "type": "path",
         "url": "packages/stream",
-        "reference": "c0dfbde387183628fd1878e925a2e147d1d1c912"
+        "reference": "194e3a1f2a90a6feb5900c7270a77c5c3d0e9a28"
       },
       "require": {
         "par/comparison": "^0.2",
@@ -789,12 +789,47 @@
       }
     },
     {
+      "name": "par/time",
+      "version": "0.1.0",
+      "dist": {
+        "type": "path",
+        "url": "packages/time",
+        "reference": "e731f3b2dee073eb47df46386bd4ec1ce82d1da8"
+      },
+      "require": {
+        "par/comparison": "^0.2",
+        "php": "^8.3",
+        "psr/clock": "^1.0"
+      },
+      "suggest": {
+        "symfony/clock": "Provides a clock for your application and one that you can control in tests"
+      },
+      "type": "library",
+      "autoload": {
+        "psr-4": {
+          "Par\\Time\\": "src/"
+        }
+      },
+      "autoload-dev": {
+        "psr-4": {
+          "Par\\Time\\Tests\\": "tests/"
+        }
+      },
+      "license": [
+        "MIT"
+      ],
+      "description": "Dates without a time or timezone for PHP, in the style of java.time and based on PSR-20 clocks.",
+      "transport-options": {
+        "relative": true
+      }
+    },
+    {
       "name": "par/types",
       "version": "0.3.0",
       "dist": {
         "type": "path",
         "url": "packages/types",
-        "reference": "b6fd73c8d85d6ea73855a81386c5abae2d14328b"
+        "reference": "10254b6cc125e0c4d6be47683b0f11a5925e72c7"
       },
       "require": {
         "par/comparison": "^0.2",
@@ -1500,6 +1535,54 @@
         }
       ],
       "time": "2026-10-05T05:47:54+00:00"
+    },
+    {
+      "name": "psr/clock",
+      "version": "1.0.0",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/php-fig/clock.git",
+        "reference": "e41a24703d4560fd0acb709162f73b8adfc3aa0d"
+      },
+      "dist": {
+        "type": "zip",
+        "url": "https://api.github.com/repos/php-fig/clock/zipball/e41a24703d4560fd0acb709162f73b8adfc3aa0d",
+        "reference": "e41a24703d4560fd0acb709162f73b8adfc3aa0d",
+        "shasum": ""
+      },
+      "require": {
+        "php": "^7.0 || ^8.0"
+      },
+      "type": "library",
+      "autoload": {
+        "psr-4": {
+          "Psr\\Clock\\": "src/"
+        }
+      },
+      "notification-url": "https://packagist.org/downloads/",
+      "license": [
+        "MIT"
+      ],
+      "authors": [
+        {
+          "name": "PHP-FIG",
+          "homepage": "https://www.php-fig.org/"
+        }
+      ],
+      "description": "Common interface for reading the clock.",
+      "homepage": "https://github.com/php-fig/clock",
+      "keywords": [
+        "clock",
+        "now",
+        "psr",
+        "psr-20",
+        "time"
+      ],
+      "support": {
+        "issues": "https://github.com/php-fig/clock/issues",
+        "source": "https://github.com/php-fig/clock/tree/1.0.0"
+      },
+      "time": "2022-11-25T14:36:26+00:00"
     },
     {
       "name": "psr/container",
@@ -3219,6 +3302,84 @@
       "time": "2024-10-20T05:08:20+00:00"
     },
     {
+      "name": "symfony/clock",
+      "version": "v7.4.28",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/symfony/clock.git",
+        "reference": "7affa3edee44aea22594b46ddc530b490403e6f3"
+      },
+      "dist": {
+        "type": "zip",
+        "url": "https://api.github.com/repos/symfony/clock/zipball/7affa3edee44aea22594b46ddc530b490403e6f3",
+        "reference": "7affa3edee44aea22594b46ddc530b490403e6f3",
+        "shasum": ""
+      },
+      "require": {
+        "php": ">=8.2",
+        "psr/clock": "^1.0",
+        "symfony/polyfill-php83": "^1.28"
+      },
+      "provide": {
+        "psr/clock-implementation": "1.0"
+      },
+      "type": "library",
+      "autoload": {
+        "files": [
+          "Resources/now.php"
+        ],
+        "psr-4": {
+          "Symfony\\Component\\Clock\\": ""
+        },
+        "exclude-from-classmap": [
+          "/Tests/"
+        ]
+      },
+      "notification-url": "https://packagist.org/downloads/",
+      "license": [
+        "MIT"
+      ],
+      "authors": [
+        {
+          "name": "Nicolas Grekas",
+          "email": "p@tchwork.com"
+        },
+        {
+          "name": "Symfony Community",
+          "homepage": "https://symfony.com/contributors"
+        }
+      ],
+      "description": "Decouples applications from the system clock",
+      "homepage": "https://symfony.com",
+      "keywords": [
+        "clock",
+        "psr20",
+        "time"
+      ],
+      "support": {
+        "source": "https://github.com/symfony/clock/tree/v7.4.28"
+      },
+      "funding": [
+        {
+          "url": "https://symfony.com/sponsor",
+          "type": "custom"
+        },
+        {
+          "url": "https://github.com/fabpot",
+          "type": "github"
+        },
+        {
+          "url": "https://github.com/nicolas-grekas",
+          "type": "github"
+        },
+        {
+          "url": "https://tidelift.com/funding/github/packagist/symfony/symfony",
+          "type": "tidelift"
+        }
+      ],
+      "time": "2026-12-15T21:53:05+00:00"
+    },
+    {
       "name": "symfony/console",
       "version": "v7.4.23",
       "source": {
@@ -4259,6 +4420,86 @@
         }
       ],
       "time": "2026-05-26T12:45:58+00:00"
+    },
+    {
+      "name": "symfony/polyfill-php83",
+      "version": "v1.44.1",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/symfony/polyfill-php83.git",
+        "reference": "8d93f651f4021e21a5f4bf8d993062bd7665d1b0"
+      },
+      "dist": {
+        "type": "zip",
+        "url": "https://api.github.com/repos/symfony/polyfill-php83/zipball/8d93f651f4021e21a5f4bf8d993062bd7665d1b0",
+        "reference": "8d93f651f4021e21a5f4bf8d993062bd7665d1b0",
+        "shasum": ""
+      },
+      "require": {
+        "php": ">=7.2"
+      },
+      "type": "library",
+      "extra": {
+        "thanks": {
+          "url": "https://github.com/symfony/polyfill",
+          "name": "symfony/polyfill"
+        }
+      },
+      "autoload": {
+        "files": [
+          "bootstrap.php"
+        ],
+        "psr-4": {
+          "Symfony\\Polyfill\\Php83\\": ""
+        },
+        "classmap": [
+          "Resources/stubs"
+        ]
+      },
+      "notification-url": "https://packagist.org/downloads/",
+      "license": [
+        "MIT"
+      ],
+      "authors": [
+        {
+          "name": "Nicolas Grekas",
+          "email": "p@tchwork.com"
+        },
+        {
+          "name": "Symfony Community",
+          "homepage": "https://symfony.com/contributors"
+        }
+      ],
+      "description": "Symfony polyfill backporting some PHP 8.3+ features to lower PHP versions",
+      "homepage": "https://symfony.com",
+      "keywords": [
+        "compatibility",
+        "polyfill",
+        "portable",
+        "shim"
+      ],
+      "support": {
+        "source": "https://github.com/symfony/polyfill-php83/tree/v1.44.1"
+      },
+      "funding": [
+        {
+          "url": "https://symfony.com/sponsor",
+          "type": "custom"
+        },
+        {
+          "url": "https://github.com/fabpot",
+          "type": "github"
+        },
+        {
+          "url": "https://github.com/nicolas-grekas",
+          "type": "github"
+        },
+        {
+          "url": "https://tidelift.com/funding/github/packagist/symfony/symfony",
+          "type": "tidelift"
+        }
+      ],
+      "time": "2026-12-05T12:29:41+00:00"
     },
     {
       "name": "symfony/polyfill-php84",

@@ -14,10 +14,12 @@
     "par/collections": "^0.2",
     "par/comparison": "^0.2",
     "par/stream": "^0.1",
+    "par/time": "^0.1",
     "par/types": "^0.3",
     "php-ds/php-ds": "^2.0.1",
     "phpstan/phpstan": "^2.1",
-    "phpunit/phpunit": "^11.5"
+    "phpunit/phpunit": "^11.5",
+    "symfony/clock": "^7.4"
   },
   "autoload-dev": {
     "psr-4": {
@@ -25,6 +27,7 @@
       "Par\\Comparison\\Tests\\": "packages/comparison/tests/",
       "Par\\Main\\Tests\\": "tests/",
       "Par\\Stream\\Tests\\": "packages/stream/tests/",
+      "Par\\Time\\Tests\\": "packages/time/tests/",
       "Par\\Types\\Tests\\": "packages/types/tests/"
     }
   },
@@ -37,6 +40,7 @@
           "par/collections": "0.2.0",
           "par/comparison": "0.2.0",
           "par/stream": "0.1.0",
+          "par/time": "0.1.0",
           "par/types": "0.3.0"
         }
       }

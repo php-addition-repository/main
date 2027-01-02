@@ -30,6 +30,7 @@ export default defineConfig({
           { text: 'par/types', link: '/types/' },
           { text: 'par/collections', link: '/collections/' },
           { text: 'par/stream', link: '/stream/' },
+          { text: 'par/time', link: '/time/' },
         ],
       },
     ],
@@ -76,6 +77,15 @@ export default defineConfig({
           { text: 'Overview', link: '/stream/' },
           { text: 'How streams work', link: '/stream/how-streams-work' },
           { text: 'Steps and results', link: '/stream/methods' },
+        ].map(withPageBadge),
+      },
+      {
+        text: 'par/time',
+        items: [
+          { text: 'Overview', link: '/time/' },
+          { text: 'Dates', link: '/time/dates' },
+          { text: 'Months, years and weekdays', link: '/time/months-and-years' },
+          { text: 'Today and clocks', link: '/time/clocks' },
         ].map(withPageBadge),
       },
     ],

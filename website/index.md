@@ -32,4 +32,8 @@ features:
     details: Filter, map and sort elements one at a time, and read no more of them than you need.
     link: /stream/
     linkText: Discover streams
+  - title: par/time
+    details: Dates without a time or timezone, for birthdays and due dates. Stop the clock in your tests. Not released yet.
+    link: /time/
+    linkText: Discover dates
 ---
