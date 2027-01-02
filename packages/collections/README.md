@@ -1,6 +1,7 @@
 # `par/collections`
 
-Mutable and immutable lists and sets for PHP that find their elements by value, in the style of Java's collections.
+Mutable and immutable lists and sets, and queues, for PHP that find their elements by value, in the style of Java's
+collections.
 
 **[Read the documentation](https://php-addition-repository.github.io/main/collections/)**
 
@@ -44,6 +45,7 @@ $tags->add('php');                 // false, it is already there
 - [Sequences](https://php-addition-repository.github.io/main/collections/sequences) with `ArrayList` and
   `ImmutableArrayList`
 - [Sets](https://php-addition-repository.github.io/main/collections/sets) with `HashSet` and `ImmutableHashSet`
+- [Queues](https://php-addition-repository.github.io/main/collections/queues) with `ArrayDeque` and `PriorityQueue`
 - [Streams](https://php-addition-repository.github.io/main/collections/streams) to filter, map and sort in steps
 - [Changelog](CHANGELOG.md)
 

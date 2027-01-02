@@ -1,7 +1,7 @@
 # par/collections
 
-Lists and sets that find their elements by value, in the style of Java's collections. For every kind of collection there is
-a [mutable and an immutable](./mutability) version.
+Lists, sets and queues that find their elements by value, in the style of Java's collections. Lists and sets have a
+[mutable and an immutable](./mutability) version.
 
 ::: warning Not released yet
 This package cannot be installed yet. Maps will be added later.
@@ -33,6 +33,8 @@ composer require par/collections php-ds/php-ds
 | | [`ArrayList`](./sequences) | [`ImmutableArrayList`](./sequences) | The classes that you create |
 | [`Set`](./sets) <Since page="collections/sets" /> | `MutableSet` | `ImmutableSet` | Contracts for elements that occur once |
 | | [`HashSet`](./sets) | [`ImmutableHashSet`](./sets) | The classes that you create |
+| | [`Queue`](./queues), `Deque` <Since page="collections/queues" /> | | Contracts for taking elements one by one |
+| | [`ArrayDeque`](./queues#arraydeque), [`PriorityQueue`](./queues#priorityqueue) | | The classes that you create |
 
 All types are in the `Par\Collections` namespace. The exceptions are in `Par\Collections\Exception`:
 
